@@ -6,6 +6,9 @@ from sic_framework.core import sic_logging
 
 # import device(s), service(s), and message(s) we will be using
 from sic_framework.devices.reachy_mini import ReachyMiniDevice
+from sic_framework.devices.common_reachy_mini.reachy_mini_eyes import (
+    ReachyMiniEyesStatusRequest,
+)
 
 class ReachyMiniSettings(SICApplication):
     """
@@ -16,6 +19,9 @@ class ReachyMiniSettings(SICApplication):
 
     Putting the Reachy Mini back in rest position:
     Call demo.rest()
+
+    Checking whether this Reachy Mini has LEDs:
+    Call demo.check_eyes()
     """
 
     def __init__(self):
@@ -53,7 +59,24 @@ class ReachyMiniSettings(SICApplication):
         self.mini.rest()
 
 
+    def check_eyes(self):
+        """Return whether the Reachy Mini has working LED eyes.
+
+        This asks eyes_server.py on the robot, so without that server the
+        result is False even if the LEDs are installed.
+        """
+        status = self.mini.eyes.request(ReachyMiniEyesStatusRequest())
+        if not status.reachable:
+            self.logger.warning("Cannot check for LED eyes: eyes_server.py is not reachable on the robot")
+        elif status.connected:
+            self.logger.info("This Reachy Mini has LED eyes")
+        else:
+            self.logger.info("No LED eyes found on this Reachy Mini (not installed, or not connected)")
+        return status.connected
+
+
 if __name__ == "__main__":
     demo = ReachyMiniSettings()
     demo.set_volume(100)
+    demo.check_eyes()
     demo.rest()
