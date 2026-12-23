@@ -11,7 +11,6 @@ import sys
 from typing import Any
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
-
 from sic_framework.core.sic_application import SICApplication
 from sic_framework.mcp.mcp_server import call_tool_text
 from sic_framework.mcp.nao import print_mcp_stdio_spawn_help

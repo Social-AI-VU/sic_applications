@@ -23,8 +23,12 @@ from os.path import abspath, join
 from pathlib import Path
 from typing import Any
 
+from _nao_mcp_client_common import (
+    NaoMcpSICApplication,
+    print_delta,
+    print_mcp_stdio_spawn_help,
+)
 from langchain_core.messages import HumanMessage
-
 from sic_framework.core import sic_logging
 from sic_framework.mcp.mcp_server import call_tool_text
 from sic_framework.mcp.nao import (
@@ -34,15 +38,10 @@ from sic_framework.mcp.nao import (
     resolve_robot_ip,
 )
 
-from _nao_mcp_client_common import (
-    NaoMcpSICApplication,
-    print_delta,
-    print_mcp_stdio_spawn_help,
-)
-
 LISTEN_TOOL_NAME = "listen_for_speech"
 # Must exceed the server's STT/listen timeout so MCP does not cut off a slow utterance.
 LISTEN_MCP_TIMEOUT_S = 30.0
+
 
 def _sic_applications_conf_dotenv_path() -> Path:
     return Path(__file__).resolve().parent.parent.parent.parent / "conf" / ".env"
@@ -180,7 +179,9 @@ def main() -> None:
     parser.add_argument("--log-dir", type=str, default=None)
     args = parser.parse_args()
 
-    log_dir = (args.log_dir or "").strip() or nao_mcp_session_log_dir(caller_file=__file__)
+    log_dir = (args.log_dir or "").strip() or nao_mcp_session_log_dir(
+        caller_file=__file__
+    )
 
     if not args.robot_ip or not str(args.robot_ip).strip():
         print("Missing NAO IP (--robot-ip or ROBOT_IP / NAO_IP).", file=sys.stderr)

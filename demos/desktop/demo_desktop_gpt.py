@@ -1,13 +1,14 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
-from sic_framework.core import sic_logging
-
-# Import the service(s), and message(s) we will be using
-from sic_framework.services.llm import GPT, GPTConf, GPTRequest
+from os import environ
 
 # Import demo-specific modules
 from os.path import abspath, join
-from os import environ
+
+from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
+
+# Import the service(s), and message(s) we will be using
+from sic_framework.services.llm import GPT, GPTConf, GPTRequest
 
 
 class ChatGPTDemo(SICApplication):
@@ -38,7 +39,7 @@ class ChatGPTDemo(SICApplication):
 
         # Configure logging
         self.set_log_level(sic_logging.INFO)
-        
+
         # Load environment variables
         self.load_env("../../conf/.env")
 
@@ -99,7 +100,11 @@ class ChatGPTDemo(SICApplication):
         # Choose mode once at the start
         mode = None
         while mode not in {"s", "t"} and not self.shutdown_event.is_set():
-            mode = input("Choose mode: [s]imple or [t]reaming (q to quit): ").strip().lower()
+            mode = (
+                input("Choose mode: [s]imple or [t]reaming (q to quit): ")
+                .strip()
+                .lower()
+            )
             if mode in {"quit", "q", "exit"}:
                 return
 
@@ -129,7 +134,9 @@ class ChatGPTDemo(SICApplication):
                     self.logger.debug("Sending non-streaming request: %s", request)
                     reply = self.gpt.request(request)
                     print("AI:", reply.response)
-                    self.conversation.append({"role": "assistant", "content": reply.response})
+                    self.conversation.append(
+                        {"role": "assistant", "content": reply.response}
+                    )
                 else:
                     # Streaming request: chunks will be delivered to _on_stream_message
                     request = GPTRequest(
@@ -140,7 +147,9 @@ class ChatGPTDemo(SICApplication):
                     print("AI: ", end="", flush=True)
                     reply = self.gpt.request(request)
                     # Store the full assistant message for context
-                    self.conversation.append({"role": "assistant", "content": reply.response})
+                    self.conversation.append(
+                        {"role": "assistant", "content": reply.response}
+                    )
 
         except Exception as e:
             self.logger.error("Exception in unified GPT demo: {}".format(e))
