@@ -1,10 +1,17 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import json
+
+# import demo-specific modules
+from os.path import abspath, join
+
+import numpy as np
 from sic_framework.core import sic_logging
+from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
+from sic_framework.devices.alphamini import Alphamini
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices.common_mini.mini_speaker import MiniSpeakersConf
-from sic_framework.core.message_python2 import AudioRequest
 from sic_framework.services.dialogflow.dialogflow import (
     Dialogflow,
     DialogflowConf,
@@ -15,12 +22,6 @@ from sic_framework.services.google_tts.google_tts import (
     Text2Speech,
     Text2SpeechConf,
 )
-from sic_framework.devices.alphamini import Alphamini
-
-# import demo-specific modules
-from os.path import abspath, join
-import numpy as np
-import json
 
 
 class AlphaminiDialogflowDemo(SICApplication):
@@ -66,7 +67,7 @@ class AlphaminiDialogflowDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../../conf/.env")
-        
+
         self.setup()
 
     def on_dialog(self, message):

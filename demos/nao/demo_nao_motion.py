@@ -1,6 +1,9 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+# Import demo-specific modules
+import time
+
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices import Nao
@@ -10,9 +13,6 @@ from sic_framework.devices.common_naoqi.naoqi_motion import (
     NaoPostureRequest,
     NaoqiAnimationRequest,
 )
-
-# Import demo-specific modules
-import time
 
 
 class NaoMotionDemo(SICApplication):
@@ -42,7 +42,7 @@ class NaoMotionDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):

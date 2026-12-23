@@ -1,15 +1,15 @@
 # Import basic preliminaries and SIC framework components
-from sic_framework.core.sic_application import SICApplication
+# import demo-specific modules
+import queue
+
+import cv2
 from sic_framework.core import sic_logging
 
 # Import devices, messages, and services we will be using
 from sic_framework.core.message_python2 import CompressedImageMessage
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_desktop.desktop_camera import DesktopCameraConf
 from sic_framework.devices.desktop import Desktop
-
-# import demo-specific modules
-import queue
-import cv2
 
 
 class CameraDemo(SICApplication):
@@ -34,7 +34,7 @@ class CameraDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_image(self, image_message: CompressedImageMessage):

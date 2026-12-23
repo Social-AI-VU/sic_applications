@@ -1,9 +1,9 @@
 # import basic SIC framework components
-from sic_framework.core.sic_application import SICApplication
-from sic_framework.core import sic_logging
+# import demo-specific modules
+import time
 
-# import device(s), service(s), and message(s) we will be using
-from sic_framework.devices.reachy_mini import ReachyMiniDevice
+from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_reachy_mini.reachy_mini_eyes import (
     EYE_COLORS,
     ReachyMiniEyesAckRequest,
@@ -17,8 +17,8 @@ from sic_framework.devices.common_reachy_mini.reachy_mini_eyes import (
     ReachyMiniEyesStatusRequest,
 )
 
-# import demo-specific modules
-import time
+# import device(s), service(s), and message(s) we will be using
+from sic_framework.devices.reachy_mini import ReachyMiniDevice
 
 
 class ReachyMiniEyesDemo(SICApplication):
@@ -57,10 +57,14 @@ class ReachyMiniEyesDemo(SICApplication):
         """Check that the eyes server is running and has the eyes connected."""
         status = self.mini.eyes.request(ReachyMiniEyesStatusRequest())
         if not status.reachable:
-            self.logger.error("Eyes server not reachable; is eyes_server.py running on the robot?")
+            self.logger.error(
+                "Eyes server not reachable; is eyes_server.py running on the robot?"
+            )
             return False
         if not status.connected:
-            self.logger.error("Eyes server is running, but the eyes are not connected (check the USB cable)")
+            self.logger.error(
+                "Eyes server is running, but the eyes are not connected (check the USB cable)"
+            )
             return False
         self.logger.info("Eyes connected")
         return True

@@ -1,6 +1,13 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import os
+import threading
+import time
+
+# import demo-specific modules
+from collections import defaultdict
+
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # import device(s), service(s), and message(s) we will be using
 from sic_framework.devices import Pepper
@@ -30,13 +37,6 @@ from sic_framework.devices.common_pepper.pepper_motion_streamer import (
     StartStreaming,
     StopStreaming,
 )
-
-# import demo-specific modules
-from collections import defaultdict
-import threading
-import time
-import os
-
 
 # ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Configuration
@@ -159,7 +159,7 @@ class PepperPuppeteeringDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):

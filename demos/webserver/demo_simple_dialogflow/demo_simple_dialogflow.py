@@ -1,7 +1,19 @@
 # import basic SIC framework modules
+import json
+import os
+import threading
+import time
+import urllib.request
+import webbrowser
+
+# Import demo-specific modules
+from os.path import abspath, join
+
+import numpy as np
+from sic_framework.core import sic_logging
+from sic_framework.core.message_python2 import AudioMessage
 from sic_framework.core.sic_application import SICApplication
 from sic_framework.core.utils import is_sic_instance
-from sic_framework.core import sic_logging
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.services.dialogflow_cx.dialogflow_cx import (
@@ -17,18 +29,6 @@ from sic_framework.services.webserver.webserver_service import (
     Webserver,
     WebserverConf,
 )
-from sic_framework.core.message_python2 import AudioMessage
-
-# Import demo-specific modules
-from os.path import abspath, join
-import urllib.request
-import numpy as np
-import webbrowser
-import threading
-import json
-import time
-import os
-
 
 DOCKER_WEBFILES_PATH = "/webfiles"
 
@@ -79,7 +79,7 @@ class DialogflowCXWebDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):
@@ -101,13 +101,17 @@ class DialogflowCXWebDemo(SICApplication):
         self.webserver.register_callback(self.on_web_event)
 
         presenter_url = f"http://localhost:{self.web_port}"
-        threading.Thread(target=lambda: self._open_when_ready(presenter_url), daemon=True).start()
+        threading.Thread(
+            target=lambda: self._open_when_ready(presenter_url), daemon=True
+        ).start()
         self.logger.info(f"Web UI: {presenter_url}")
 
         self.logger.info("Initializing Conversational Agents (Dialogflow CX)")
 
         # Load the key json file - you need to get your own keyfile.json
-        with open(abspath(join("..", "..", "..", "conf", "google", "google-key.json"))) as f:
+        with open(
+            abspath(join("..", "..", "..", "conf", "google", "google-key.json"))
+        ) as f:
             keyfile_json = json.load(f)
 
         # TODO: Replace with your actual agent ID and location
@@ -156,14 +160,18 @@ class DialogflowCXWebDemo(SICApplication):
         # Fall back to opening anyway (useful for debugging failures).
         webbrowser.open(url, new=2)
 
-    def _publish_to_web(self, transcript: str = None, agent_response: str = None) -> None:
+    def _publish_to_web(
+        self, transcript: str = None, agent_response: str = None
+    ) -> None:
         if not self.webserver:
             return
         try:
             if transcript:
                 self.webserver.send_message(TranscriptMessage(transcript=transcript))
             if agent_response:
-                self.webserver.send_message(WebInfoMessage("agent_response", agent_response))
+                self.webserver.send_message(
+                    WebInfoMessage("agent_response", agent_response)
+                )
         except Exception as e:
             self.logger.warning(f"Failed to publish to web UI: {e}")
 
@@ -179,7 +187,9 @@ class DialogflowCXWebDemo(SICApplication):
                     break
                 self.start_listening_event.clear()
 
-                self.logger.info(" ----- Conversation turn (session {})".format(self.session_id))
+                self.logger.info(
+                    " ----- Conversation turn (session {})".format(self.session_id)
+                )
                 try:
                     reply = self.conversational_agent.request(
                         DetectIntentRequest(self.session_id)

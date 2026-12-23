@@ -1,6 +1,9 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+# import demo-specific modules
+import os
+
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # import device(s), service(s), and message(s) we will be using
 from sic_framework.devices import Pepper
@@ -15,10 +18,6 @@ from sic_framework.devices.common_naoqi.naoqi_motion import (
     NaoqiSmartStiffnessRequest,
 )
 
-# import demo-specific modules
-import os
-
-
 # ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Configuration
 # ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -26,6 +25,7 @@ import os
 # Robot IPs
 PUPPET_IP = "XXX"
 PERFORMER_IP = "XXX"
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Manual Drive Application
@@ -68,7 +68,7 @@ class RobotManualDriveApp(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):

@@ -1,0 +1,11 @@
+# Settings for the formatting tools. The commit hook and the check on GitHub both read them from here.
+# The tool versions are in setup.py, codetools/.pre-commit-config.yaml and .github/workflows. Keep them the same.
+
+[tool.black]
+# lib has code of others. force-exclude also applies to the files that the commit hook names one by one.
+force-exclude = "^/lib/"
+
+[tool.isort]
+profile = "black"
+extend_skip = ["lib"]
+filter_files = true

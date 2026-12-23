@@ -1,6 +1,11 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+from os import environ
+
+# Import demo-specific modules
+from os.path import abspath, join
+
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # Import the service(s), and message(s) we will be using
 from sic_framework.services.llm import (
@@ -9,10 +14,6 @@ from sic_framework.services.llm import (
     LLMRequest,
     Nebula,
 )
-
-# Import demo-specific modules
-from os.path import abspath, join
-from os import environ
 
 
 class NebulaDemo(SICApplication):
@@ -43,7 +44,7 @@ class NebulaDemo(SICApplication):
 
         # Log files will only be written if set_log_file is called. Must be a valid full path to a directory.
         # self.set_log_file_path("/path/to/log/directory")
-        
+
         # Load environment variables
         self.load_env("../../conf/.env")
 

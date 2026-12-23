@@ -1,7 +1,13 @@
 # import basic SIC framework modules
+import os
+
+# import demo-specific modules
+import threading
+import time
+
+from sic_framework.core import sic_logging
 from sic_framework.core.sic_application import SICApplication
 from sic_framework.core.utils import is_sic_instance
-from sic_framework.core import sic_logging
 
 # import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices import Nao
@@ -15,11 +21,6 @@ from sic_framework.services.webserver.webserver_service import (
     Webserver,
     WebserverConf,
 )
-
-# import demo-specific modules
-import threading
-import time
-import os
 
 
 class NaoActionSelectDemo(SICApplication):
@@ -54,7 +55,7 @@ class NaoActionSelectDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):
@@ -74,6 +75,7 @@ class NaoActionSelectDemo(SICApplication):
         self.webserver.register_callback(self.on_web_event)
 
         print(f"Open your browser at: http://localhost:{self.port}")
+
     def on_web_event(self, message):
         """
         Handle incoming web UI events.
