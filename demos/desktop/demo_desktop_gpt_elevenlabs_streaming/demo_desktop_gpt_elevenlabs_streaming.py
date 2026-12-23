@@ -92,7 +92,7 @@ class GPTElevenLabsStreamingDemo(SICApplication):
         conf = GPTConf(
             openai_key=environ["OPENAI_API_KEY"],
             system_message=("You are a helpful assistant. Keep responses concise."),
-            model="gpt-4o-mini",
+            model="gpt-6-luna",
             max_tokens=300,
         )
         self.gpt = GPT(conf=conf)

@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from _nao_mcp_client_common import (
+    DEFAULT_AGENT_MODEL,
     NaoMcpSICApplication,
     print_delta,
     print_mcp_stdio_spawn_help,
@@ -163,7 +164,7 @@ def main() -> None:
     parser.add_argument(
         "--model",
         type=str,
-        default=os.environ.get("NAO_MCP_AGENT_MODEL", "openai:gpt-4o-mini"),
+        default=os.environ.get("NAO_MCP_AGENT_MODEL", DEFAULT_AGENT_MODEL),
     )
     parser.add_argument(
         "--thread-id",

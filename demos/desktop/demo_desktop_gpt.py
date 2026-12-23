@@ -54,8 +54,7 @@ class ChatGPTDemo(SICApplication):
         conf = GPTConf(
             openai_key=environ["OPENAI_API_KEY"],
             system_message="You are a helpful assistant.",
-            model="gpt-4o-mini",
-            temp=0.5,
+            model="gpt-6-luna",
             max_tokens=200,
             response_format=None,
         )
