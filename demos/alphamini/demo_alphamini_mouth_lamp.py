@@ -1,13 +1,13 @@
 # Import basic SIC framework libraries
+# Import demo-specific modules
+import time
+
+from mini import MouthLampColor, MouthLampMode
 from sic_framework.core import sic_logging
 from sic_framework.core.sic_application import SICApplication
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices.alphamini import Alphamini
-from mini import MouthLampColor, MouthLampMode
-
-# Import demo-specific modules
-import time
 
 
 class AlphaminiMouthLampDemo(SICApplication):
@@ -33,7 +33,7 @@ class AlphaminiMouthLampDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):

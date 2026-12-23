@@ -1,6 +1,8 @@
-
 # import basic SIC framework components
-from sic_framework.core.sic_application import SICApplication
+# import demo-specific modules
+import queue
+
+import cv2
 from sic_framework.core import sic_logging, utils_cv2
 
 # Import the device(s), service(s), and message(s) we will be using
@@ -8,13 +10,10 @@ from sic_framework.core.message_python2 import (
     BoundingBoxesMessage,
     CompressedImageMessage,
 )
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_desktop.desktop_camera import DesktopCameraConf
 from sic_framework.devices.desktop import Desktop
 from sic_framework.services.face_detection.face_detection import FaceDetection
-
-# import demo-specific modules
-import queue
-import cv2
 
 
 class FaceDetectionDemo(SICApplication):
@@ -47,7 +46,7 @@ class FaceDetectionDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_image(self, image_message: CompressedImageMessage):

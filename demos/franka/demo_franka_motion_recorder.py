@@ -1,9 +1,10 @@
 # import basic SIC framework components
+# Import demo-specific libraries
+import csv
+import time
+
 from sic_framework.core import sic_logging
 from sic_framework.core.sic_application import SICApplication
-
-# Import the device(s), service(s), and message(s) we will be using
-from sic_framework.devices.franka import Franka
 from sic_framework.devices.common_franka.franka_motion_recorder import (
     GoHomeRequest,
     PandaJointsRecording,
@@ -14,9 +15,8 @@ from sic_framework.devices.common_franka.franka_motion_recorder import (
     StopTeachingRequest,
 )
 
-# Import demo-specific libraries
-import csv
-import time
+# Import the device(s), service(s), and message(s) we will be using
+from sic_framework.devices.franka import Franka
 
 
 class FrankaMotionRecorderDemo(SICApplication):
@@ -49,7 +49,7 @@ class FrankaMotionRecorderDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):

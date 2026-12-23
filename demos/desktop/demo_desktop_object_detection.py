@@ -1,5 +1,8 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+# Import demo-specific modules
+import queue
+
+import cv2
 from sic_framework.core import sic_logging, utils_cv2
 
 # Import the device(s), service(s), and message(s) we will be using
@@ -7,16 +10,13 @@ from sic_framework.core.message_python2 import (
     BoundingBoxesMessage,
     CompressedImageMessage,
 )
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_desktop.desktop_camera import DesktopCameraConf
 from sic_framework.devices.desktop import Desktop
 from sic_framework.services.object_detection.object_detection import (
     ObjectDetection,
     ObjectDetectionConf,
 )
-
-# Import demo-specific modules
-import queue
-import cv2
 
 
 class ObjectDetectionDemo(SICApplication):
@@ -53,7 +53,7 @@ class ObjectDetectionDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_image(self, image_message: CompressedImageMessage):

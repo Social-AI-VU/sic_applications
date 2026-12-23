@@ -1,15 +1,16 @@
 # import basic SIC framework components
-from sic_framework.core.sic_application import SICApplication
+import wave
+
+# import demo-specific modules
+from os.path import abspath, dirname, join
+
 from sic_framework.core import sic_logging
 
 # import devices, messages, and services we will be using
 from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_desktop.desktop_speakers import SpeakersConf
 from sic_framework.devices.desktop import Desktop
-
-# import demo-specific modules
-from os.path import abspath, dirname, join
-import wave
 
 
 class DesktopSpeakersDemo(SICApplication):
@@ -29,11 +30,11 @@ class DesktopSpeakersDemo(SICApplication):
         self.sample_rate = None
 
         self.set_log_level(sic_logging.INFO)
-        
+
         # self.set_log_file_path("/path/to/log/directory")
 
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):
@@ -41,9 +42,7 @@ class DesktopSpeakersDemo(SICApplication):
         self.wavefile = wave.open(self.audio_file, "rb")
         self.sample_rate = self.wavefile.getframerate()
 
-        self.desktop = Desktop(
-            speakers_conf=SpeakersConf(sample_rate=self.sample_rate)
-        )
+        self.desktop = Desktop(speakers_conf=SpeakersConf(sample_rate=self.sample_rate))
 
     def run(self):
         try:

@@ -1,7 +1,13 @@
 # import basic SIC framework components
-from sic_framework.core.sic_application import SICApplication
+# Import demo-specific libraries
+import json
+import time
+from os.path import abspath, join
+
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.core.utils import extract_google_stt_transcript
+from sic_framework.devices.common_desktop.desktop_microphone import MicrophoneConf
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices.common_franka.franka_motion_recorder import (
@@ -9,7 +15,6 @@ from sic_framework.devices.common_franka.franka_motion_recorder import (
     PandaJointsRecording,
     PlayRecordingRequest,
 )
-from sic_framework.devices.common_desktop.desktop_microphone import MicrophoneConf
 from sic_framework.devices.desktop import Desktop
 from sic_framework.devices.franka import Franka
 from sic_framework.services.google_stt.google_stt import (
@@ -17,11 +22,6 @@ from sic_framework.services.google_stt.google_stt import (
     GoogleSpeechToText,
     GoogleSpeechToTextConf,
 )
-
-# Import demo-specific libraries
-import json
-import time
-from os.path import abspath, join
 
 
 class FrankaVoiceControlDemo(SICApplication):
@@ -71,7 +71,7 @@ class FrankaVoiceControlDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_stt(self, result):

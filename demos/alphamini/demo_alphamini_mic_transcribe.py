@@ -1,4 +1,10 @@
 # import basic SIC framework libraries
+import json
+import time
+
+# Import demo-specific modules
+from os.path import abspath, join
+
 from sic_framework.core import sic_logging
 from sic_framework.core.sic_application import SICApplication
 
@@ -9,11 +15,6 @@ from sic_framework.services.google_stt.google_stt import (
     GoogleSpeechToText,
     GoogleSpeechToTextConf,
 )
-
-# Import demo-specific modules
-from os.path import abspath, join
-import json
-import time
 
 
 class AlphaminiGoogleSTTDemo(SICApplication):
@@ -48,10 +49,10 @@ class AlphaminiGoogleSTTDemo(SICApplication):
 
         # Log files will only be written if set_log_file is called. Must be a valid full path to a directory.
         # self.set_log_file_path("/path/to/log/directory")
-        
+
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_stt(self, result):

@@ -1,17 +1,17 @@
 # import basic SIC framework components
-from sic_framework.core.sic_application import SICApplication
-from sic_framework.core import sic_logging
+# import demo-specific modules
+import time
 
-# import device(s), service(s), and message(s) we will be using
-from sic_framework.devices.reachy_mini import ReachyMiniDevice
+from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_reachy_mini.reachy_mini_motion import (
     ReachyMiniAnimationRequest,
     ReachyMiniGetAnimationsRequest,
     ReachyMiniHeadRequest,
 )
 
-# import demo-specific modules
-import time
+# import device(s), service(s), and message(s) we will be using
+from sic_framework.devices.reachy_mini import ReachyMiniDevice
 
 
 class ReachyMiniAnimationsDemo(SICApplication):
@@ -58,7 +58,9 @@ class ReachyMiniAnimationsDemo(SICApplication):
         # The first call can take a while: the libraries are downloaded once
         reply = self.mini.motion.request(ReachyMiniGetAnimationsRequest(), timeout=300)
         for library, names in reply.animations.items():
-            self.logger.info("{} ({}): {}".format(library, len(names), ", ".join(names)))
+            self.logger.info(
+                "{} ({}): {}".format(library, len(names), ", ".join(names))
+            )
         return reply.animations
 
     def tour(self):
@@ -77,7 +79,9 @@ class ReachyMiniAnimationsDemo(SICApplication):
         self.animate("emotions/yes1", sound=False)
         time.sleep(1)
 
-        self.logger.info("--- Animations return to where the head was: look left, then laugh")
+        self.logger.info(
+            "--- Animations return to where the head was: look left, then laugh"
+        )
         self.mini.motion.request(ReachyMiniHeadRequest(yaw=25, duration=1.0))
         time.sleep(1)
         self.animate("laughing1")
@@ -85,7 +89,9 @@ class ReachyMiniAnimationsDemo(SICApplication):
         time.sleep(3)
 
         self.logger.info("--- Any motion request interrupts an animation smoothly")
-        self.mini.motion.request(ReachyMiniAnimationRequest("dances/groovy_sway_and_roll"), block=False)
+        self.mini.motion.request(
+            ReachyMiniAnimationRequest("dances/groovy_sway_and_roll"), block=False
+        )
         time.sleep(2.5)
         self.mini.motion.request(ReachyMiniHeadRequest(duration=1.0))
         self.logger.info("Dance interrupted, head back at neutral")
@@ -102,7 +108,11 @@ class ReachyMiniAnimationsDemo(SICApplication):
             for name in names:
                 count += 1
                 self.logger.info("[{}/{}] {}/{}".format(count, total, library, name))
-                self.mini.motion.request(ReachyMiniAnimationRequest("{}/{}".format(library, name), sound=sound))
+                self.mini.motion.request(
+                    ReachyMiniAnimationRequest(
+                        "{}/{}".format(library, name), sound=sound
+                    )
+                )
                 time.sleep(pause)
 
     def run(self):

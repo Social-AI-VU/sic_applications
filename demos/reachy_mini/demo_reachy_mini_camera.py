@@ -1,14 +1,15 @@
 # import basic SIC framework modules
+# import demo-specific modules
+import queue
+
+import cv2
 from sic_framework.core import sic_logging
+from sic_framework.core.message_python2 import CompressedImageMessage
 from sic_framework.core.sic_application import SICApplication
 
 # import device(s), service(s), and message(s) we will be using
 from sic_framework.devices.reachy_mini import ReachyMiniDevice
-from sic_framework.core.message_python2 import CompressedImageMessage
 
-# import demo-specific modules
-import queue
-import cv2
 
 class ReachyMiniCameraDemo(SICApplication):
     """
@@ -32,7 +33,7 @@ class ReachyMiniCameraDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_image(self, image_message: CompressedImageMessage):
