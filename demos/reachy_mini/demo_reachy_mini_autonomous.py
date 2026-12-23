@@ -1,25 +1,4 @@
 # import basic SIC framework components
-from sic_framework.core.sic_application import SICApplication
-from sic_framework.core import sic_logging
-from sic_framework.core.message_python2 import AudioRequest
-
-# import device(s), service(s), and message(s) we will be using
-from sic_framework.devices.reachy_mini import ReachyMiniDevice
-from sic_framework.devices.common_reachy_mini.reachy_mini_speakers import ReachyMiniSpeakersConf
-from sic_framework.devices.common_reachy_mini.reachy_mini_motion import (
-    ReachyMiniAntennaRequest,
-    ReachyMiniBodyYawRequest,
-    ReachyMiniHeadRequest,
-    ReachyMiniSetTargetRequest,
-)
-from sic_framework.devices.common_reachy_mini.reachy_mini_autonomous import (
-    ReachyMiniAutonomousConf,
-    ReachyMiniBreathingRequest,
-    ReachyMiniHeadTrackingRequest,
-    ReachyMiniListeningRequest,
-    ReachyMiniSpeakingMovementRequest,
-)
-
 # import demo-specific modules
 import math
 import time
@@ -27,6 +6,28 @@ import wave
 from os.path import abspath, dirname, join
 
 from reachy_mini.utils import create_head_pose
+from sic_framework.core import sic_logging
+from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
+from sic_framework.devices.common_reachy_mini.reachy_mini_autonomous import (
+    ReachyMiniAutonomousConf,
+    ReachyMiniBreathingRequest,
+    ReachyMiniHeadTrackingRequest,
+    ReachyMiniListeningRequest,
+    ReachyMiniSpeakingMovementRequest,
+)
+from sic_framework.devices.common_reachy_mini.reachy_mini_motion import (
+    ReachyMiniAntennaRequest,
+    ReachyMiniBodyYawRequest,
+    ReachyMiniHeadRequest,
+    ReachyMiniSetTargetRequest,
+)
+from sic_framework.devices.common_reachy_mini.reachy_mini_speakers import (
+    ReachyMiniSpeakersConf,
+)
+
+# import device(s), service(s), and message(s) we will be using
+from sic_framework.devices.reachy_mini import ReachyMiniDevice
 
 
 class ReachyMiniAutonomousDemo(SICApplication):
@@ -91,7 +92,9 @@ class ReachyMiniAutonomousDemo(SICApplication):
             speakers_conf=ReachyMiniSpeakersConf(sample_rate=self.sample_rate),
             # These are the defaults, spelled out for clarity
             autonomous_conf=ReachyMiniAutonomousConf(
-                speaking_movement=True, breathing=True, head_tracking=False,
+                speaking_movement=True,
+                breathing=True,
+                head_tracking=False,
             ),
         )
 
@@ -127,9 +130,13 @@ class ReachyMiniAutonomousDemo(SICApplication):
                 "head turns left and looks down smoothly, then STAYS there while "
                 "breathing resumes around that pose; antennas and body move too",
             )
-            self.mini.motion.request(ReachyMiniHeadRequest(yaw=25, pitch=10, duration=1.0))
+            self.mini.motion.request(
+                ReachyMiniHeadRequest(yaw=25, pitch=10, duration=1.0)
+            )
             time.sleep(5)
-            self.mini.motion.request(ReachyMiniAntennaRequest(right=0.6, left=-0.6, duration=0.8))
+            self.mini.motion.request(
+                ReachyMiniAntennaRequest(right=0.6, left=-0.6, duration=0.8)
+            )
             time.sleep(3)
             self.mini.motion.request(ReachyMiniBodyYawRequest(yaw=0.4, duration=1.0))
             self.mini.motion.request(ReachyMiniBodyYawRequest(yaw=0.0, duration=1.0))
@@ -144,13 +151,17 @@ class ReachyMiniAutonomousDemo(SICApplication):
             start = time.time()
             while time.time() - start < 4.0:
                 yaw = 20 * math.sin(2 * math.pi * 0.5 * (time.time() - start))
-                self.mini.motion.request(ReachyMiniSetTargetRequest(head=create_head_pose(yaw=yaw)))
+                self.mini.motion.request(
+                    ReachyMiniSetTargetRequest(head=create_head_pose(yaw=yaw))
+                )
                 time.sleep(0.03)
             time.sleep(3)
 
             self.logger.info("Returning to the neutral pose")
             self.mini.motion.request(ReachyMiniHeadRequest(duration=1.0))
-            self.mini.motion.request(ReachyMiniAntennaRequest(right=-0.1745, left=0.1745, duration=0.8))
+            self.mini.motion.request(
+                ReachyMiniAntennaRequest(right=-0.1745, left=0.1745, duration=0.8)
+            )
             time.sleep(2)
 
             # 4. Speaking movement

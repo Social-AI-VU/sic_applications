@@ -1,16 +1,16 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
-from sic_framework.core import sic_logging
-
-# Import the device(s), service(s), and message(s) we will be using
-from sic_framework.devices.common_mini.mini_camera import MiniCameraConf
-from sic_framework.core.message_python2 import CompressedImageMessage
-from sic_framework.devices.alphamini import Alphamini
-
 # Import demo-specific modules
 import queue
 import time
+
 import cv2
+from sic_framework.core import sic_logging
+from sic_framework.core.message_python2 import CompressedImageMessage
+from sic_framework.core.sic_application import SICApplication
+from sic_framework.devices.alphamini import Alphamini
+
+# Import the device(s), service(s), and message(s) we will be using
+from sic_framework.devices.common_mini.mini_camera import MiniCameraConf
 
 
 class AlphaminiCameraDemo(SICApplication):
@@ -51,7 +51,7 @@ class AlphaminiCameraDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_image(self, image_message: CompressedImageMessage):
@@ -160,4 +160,3 @@ class AlphaminiCameraDemo(SICApplication):
 if __name__ == "__main__":
     demo = AlphaminiCameraDemo()
     demo.run()
-

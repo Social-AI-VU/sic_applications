@@ -1,20 +1,21 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import json
+
+# Import demo-specific modules
+from os.path import abspath, join
+
 from sic_framework.core import sic_logging
+from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
+from sic_framework.devices.alphamini import Alphamini
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices.common_mini.mini_speaker import MiniSpeakersConf
-from sic_framework.core.message_python2 import AudioRequest
 from sic_framework.services.google_tts.google_tts import (
     GetSpeechRequest,
     Text2Speech,
     Text2SpeechConf,
 )
-from sic_framework.devices.alphamini import Alphamini
-
-# Import demo-specific modules
-from os.path import abspath, join
-import json
 
 
 class AlphaminiGoogleTTSDemo(SICApplication):
@@ -54,7 +55,7 @@ class AlphaminiGoogleTTSDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):

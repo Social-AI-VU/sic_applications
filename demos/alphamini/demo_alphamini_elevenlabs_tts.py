@@ -1,21 +1,22 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import os
+
+# import demo-specific modules
+from os.path import abspath, dirname, join
+
+from dotenv import load_dotenv
 from sic_framework.core import sic_logging
+from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices.alphamini import Alphamini
 from sic_framework.devices.common_mini.mini_speaker import MiniSpeakersConf
-from sic_framework.core.message_python2 import AudioRequest
 from sic_framework.services.elevenlabs_tts.elevenlabs_tts import (
-    ElevenLabsTTS, 
-    ElevenLabsTTSConf, 
-    GetElevenLabsSpeechRequest
-    )
-
-# import demo-specific modules
-from os.path import abspath, dirname, join
-from dotenv import load_dotenv
-import os
+    ElevenLabsTTS,
+    ElevenLabsTTSConf,
+    GetElevenLabsSpeechRequest,
+)
 
 
 class AlphaminiElevenLabsTTSDemo(SICApplication):
@@ -51,23 +52,17 @@ class AlphaminiElevenLabsTTSDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):
         self.logger.info("Setting up ElevenLabs Text-to-Speech...")
 
-        load_dotenv(
-            abspath(join(dirname(__file__), "..", "..", "conf", ".env"))
-        )
-        self.api_key = (
-            self._provided_api_key or os.getenv("ELEVENLABS_API_KEY")
-        )
+        load_dotenv(abspath(join(dirname(__file__), "..", "..", "conf", ".env")))
+        self.api_key = self._provided_api_key or os.getenv("ELEVENLABS_API_KEY")
 
         if not self.api_key:
-            raise ValueError(
-                "No ElevenLabs API key found. Set ELEVENLABS_API_KEY."
-            )
+            raise ValueError("No ElevenLabs API key found. Set ELEVENLABS_API_KEY.")
 
         tts_conf = ElevenLabsTTSConf(
             api_key=self.api_key,
@@ -109,9 +104,7 @@ class AlphaminiElevenLabsTTSDemo(SICApplication):
             )
 
             self.logger.info("Alphamini speaking...")
-            self.mini.speaker.request(
-                AudioRequest(reply.waveform, reply.sample_rate)
-            )
+            self.mini.speaker.request(AudioRequest(reply.waveform, reply.sample_rate))
 
             self.logger.info("Speech playback completed")
 

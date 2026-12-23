@@ -1,6 +1,12 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import json
+
+# Import demo-specific modules
+from os.path import abspath, join
+
+import numpy as np
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices import Nao
@@ -14,11 +20,6 @@ from sic_framework.services.dialogflow_cx.dialogflow_cx import (
     DialogflowCX,
     DialogflowCXConf,
 )
-
-# Import demo-specific modules
-from os.path import abspath, join
-import numpy as np
-import json
 
 
 class NaoDialogflowCXDemo(SICApplication):
@@ -66,7 +67,7 @@ class NaoDialogflowCXDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_recognition(self, message):

@@ -1,25 +1,25 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import os
+import queue
+import re
+import threading
+from os import environ
+
+# import demo-specific modules
+from dotenv import load_dotenv
 from sic_framework.core import sic_logging
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_desktop.desktop_speakers import SpeakersConf
 from sic_framework.devices.desktop import Desktop
 from sic_framework.services.elevenlabs_tts.elevenlabs_tts import (
-    ElevenLabsTTS, 
-    ElevenLabsTTSConf, 
-    GetElevenLabsSpeechRequest
-    )
+    ElevenLabsTTS,
+    ElevenLabsTTSConf,
+    GetElevenLabsSpeechRequest,
+)
 from sic_framework.services.llm import GPT, GPTConf, GPTRequest
-
-# import demo-specific modules
-from dotenv import load_dotenv
-from os import environ
-import threading
-import queue
-import os
-import re
 
 # Matches whitespace following a sentence-ending punctuation mark
 _SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
@@ -75,18 +75,12 @@ class GPTElevenLabsStreamingDemo(SICApplication):
         if self.env_path:
             load_dotenv(self.env_path)
 
-        self.api_key = (
-            self._provided_api_key or os.getenv("ELEVENLABS_API_KEY")
-        )
+        self.api_key = self._provided_api_key or os.getenv("ELEVENLABS_API_KEY")
 
         if not self.api_key:
-            raise ValueError(
-                "No ElevenLabs API key found. Set ELEVENLABS_API_KEY."
-            )
+            raise ValueError("No ElevenLabs API key found. Set ELEVENLABS_API_KEY.")
 
-        self.desktop = Desktop(
-            speakers_conf=SpeakersConf(sample_rate=SAMPLE_RATE)
-        )
+        self.desktop = Desktop(speakers_conf=SpeakersConf(sample_rate=SAMPLE_RATE))
 
         tts_conf = ElevenLabsTTSConf(
             api_key=self.api_key,
@@ -97,9 +91,7 @@ class GPTElevenLabsStreamingDemo(SICApplication):
 
         conf = GPTConf(
             openai_key=environ["OPENAI_API_KEY"],
-            system_message=(
-                "You are a helpful assistant. Keep responses concise."
-            ),
+            system_message=("You are a helpful assistant. Keep responses concise."),
             model="gpt-4o-mini",
             max_tokens=300,
         )
@@ -154,9 +146,7 @@ class GPTElevenLabsStreamingDemo(SICApplication):
                     GetElevenLabsSpeechRequest(text=sentence, mode="batch")
                 )
                 self.logger.info(
-                    "Got {} bytes, playing audio...".format(
-                        len(reply.waveform)
-                    )
+                    "Got {} bytes, playing audio...".format(len(reply.waveform))
                 )
                 self.desktop.speakers.request(
                     AudioRequest(reply.waveform, reply.sample_rate)
@@ -166,9 +156,7 @@ class GPTElevenLabsStreamingDemo(SICApplication):
                 self.logger.error("TTS error: {}".format(e))
 
     def run(self):
-        self.logger.info(
-            "GPT + ElevenLabs Streaming Demo. Type 'quit' to exit."
-        )
+        self.logger.info("GPT + ElevenLabs Streaming Demo. Type 'quit' to exit.")
 
         try:
             while not self.shutdown_event.is_set():

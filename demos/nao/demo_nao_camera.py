@@ -1,15 +1,15 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+# Import demo-specific modules
+import queue
+
+import cv2
 from sic_framework.core import sic_logging
+from sic_framework.core.message_python2 import CompressedImageMessage
+from sic_framework.core.sic_application import SICApplication
+from sic_framework.devices import Nao
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices.common_naoqi.naoqi_camera import NaoqiCameraConf
-from sic_framework.core.message_python2 import CompressedImageMessage
-from sic_framework.devices import Nao
-
-# Import demo-specific modules
-import queue
-import cv2
 
 
 class NaoCameraDemo(SICApplication):
@@ -34,7 +34,7 @@ class NaoCameraDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_image(self, image_message: CompressedImageMessage):
@@ -59,7 +59,7 @@ class NaoCameraDemo(SICApplication):
 
         # Initialize the NAO robot
         self.nao = Nao(
-            ip=self.nao_ip, 
+            ip=self.nao_ip,
             top_camera_conf=conf,
         )
 

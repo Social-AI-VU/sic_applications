@@ -1,21 +1,22 @@
 # import basic SIC framework components
-from sic_framework.core.sic_application import SICApplication
+import json
+import time
+
+# Import demo-specific modules
+from os.path import abspath, join
+
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.core.utils import extract_google_stt_transcript
+from sic_framework.devices.common_desktop.desktop_microphone import MicrophoneConf
 
 # Import devices, messages, and services we will be using
 from sic_framework.devices.desktop import Desktop
-from sic_framework.devices.common_desktop.desktop_microphone import MicrophoneConf
 from sic_framework.services.google_stt.google_stt import (
     GetStatementRequest,
     GoogleSpeechToText,
     GoogleSpeechToTextConf,
 )
-
-# Import demo-specific modules
-from os.path import abspath, join
-import json
-import time
 
 
 class GoogleSTTDemo(SICApplication):
@@ -51,7 +52,7 @@ class GoogleSTTDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_stt(self, result):
@@ -84,7 +85,7 @@ class GoogleSTTDemo(SICApplication):
             keyfile_json=json.load(open(self.google_keyfile_path)),
             sample_rate_hertz=self.mic_sample_rate_hz,
             language="en-US",
-            interim_results=False
+            interim_results=False,
         )
 
         self.stt = GoogleSpeechToText(conf=stt_conf, input_source=self.desktop_mic)
@@ -121,6 +122,8 @@ if __name__ == "__main__":
     # Create and run the demo
     # This will be the single SICApplication instance for the process
     demo = GoogleSTTDemo(
-        google_keyfile_path=abspath(join("..", "..", "conf", "google", "google-key.json")),
+        google_keyfile_path=abspath(
+            join("..", "..", "conf", "google", "google-key.json")
+        ),
     )
     demo.run()

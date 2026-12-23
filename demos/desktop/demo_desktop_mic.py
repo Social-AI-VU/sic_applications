@@ -1,21 +1,22 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import time
+import wave
+
+# Import demo-specific modules
+from datetime import datetime
+
+import pyaudio
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices.common_desktop.desktop_microphone import MicrophoneConf
 
-# Import demo-specific modules
-from datetime import datetime
-import pyaudio
-import time
-import wave
-
 
 class DesktopMicRecordingDemo(SICApplication):
     """
-   This demo records five seconds of audio using the desktop microphone and saves it to your computer.
-   """
+    This demo records five seconds of audio using the desktop microphone and saves it to your computer.
+    """
 
     def __init__(self):
         super(DesktopMicRecordingDemo, self).__init__()
@@ -68,7 +69,9 @@ class DesktopMicRecordingDemo(SICApplication):
             while time.time() < end_time:
                 chunk = self.stream.read(chunk_frames, exception_on_overflow=False)
                 self.audio_chunks.extend(chunk)
-            self.logger.info("Finished recording, saving to {} ...".format(self.output_path))
+            self.logger.info(
+                "Finished recording, saving to {} ...".format(self.output_path)
+            )
 
             with wave.open(self.output_path, "wb") as wav_file:
                 wav_file.setnchannels(self.mic_conf.channels)
@@ -94,6 +97,7 @@ class DesktopMicRecordingDemo(SICApplication):
                 pass
 
         super(DesktopMicRecordingDemo, self).shutdown()
+
 
 if __name__ == "__main__":
     demo = DesktopMicRecordingDemo()

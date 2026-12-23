@@ -1,29 +1,29 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
-from sic_framework.core import sic_logging, utils_cv2
+# import demo-specific modules
+import queue
 
-# import device(s), service(s), and message(s) we will be using
-from sic_framework.devices.reachy_mini import ReachyMiniDevice
+import cv2
+from sic_framework.core import sic_logging, utils_cv2
 from sic_framework.core.message_python2 import (
     BoundingBoxesMessage,
     CompressedImageMessage,
 )
-from sic_framework.services.face_detection.face_detection import FaceDetection
+from sic_framework.core.sic_application import SICApplication
 
-# import demo-specific modules
-import queue
-import cv2
+# import device(s), service(s), and message(s) we will be using
+from sic_framework.devices.reachy_mini import ReachyMiniDevice
+from sic_framework.services.face_detection.face_detection import FaceDetection
 
 
 class ReachyMiniFaceDetectionDemo(SICApplication):
     """
     Reachy Mini camera with face detection demo application.
-    
+
     IMPORTANT:
     face-detection service needs to be running:
     1. pip install --upgrade social-interaction-cloud[face-detection]
     2. run-face-detection
-    
+
     """
 
     def __init__(self):
@@ -42,7 +42,7 @@ class ReachyMiniFaceDetectionDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_image(self, image_message: CompressedImageMessage):

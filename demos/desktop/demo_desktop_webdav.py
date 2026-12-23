@@ -1,5 +1,6 @@
-from utils.webdav_sync import WebDAVSync
 import os
+
+from utils.webdav_sync import WebDAVSync
 
 
 class WebDAVDemo:

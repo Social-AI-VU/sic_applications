@@ -1,20 +1,23 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+# import demo-specific modules
+import json
+from os.path import abspath, dirname, join
+
 from sic_framework.core import sic_logging
+from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
+from sic_framework.devices.common_reachy_mini.reachy_mini_speakers import (
+    ReachyMiniSpeakersConf,
+)
 
 # import device(s), service(s), and message(s) we will be using
 from sic_framework.devices.reachy_mini import ReachyMiniDevice
-from sic_framework.devices.common_reachy_mini.reachy_mini_speakers import ReachyMiniSpeakersConf
-from sic_framework.core.message_python2 import AudioRequest
 from sic_framework.services.google_tts.google_tts import (
     GetSpeechRequest,
     Text2Speech,
     Text2SpeechConf,
 )
 
-# import demo-specific modules
-import json
-from os.path import abspath, join, dirname
 
 class ReachyMiniGoogleTTSDemo(SICApplication):
     """
@@ -49,7 +52,7 @@ class ReachyMiniGoogleTTSDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):
@@ -76,7 +79,7 @@ class ReachyMiniGoogleTTSDemo(SICApplication):
             self.mini = ReachyMiniDevice(
                 mode="wireless",
                 robot_ip=self.mini_ip,
-                speakers_conf=ReachyMiniSpeakersConf(sample_rate=reply.sample_rate)
+                speakers_conf=ReachyMiniSpeakersConf(sample_rate=reply.sample_rate),
             )
 
             self.logger.info("Playing speech through Reachy Mini speaker...")
