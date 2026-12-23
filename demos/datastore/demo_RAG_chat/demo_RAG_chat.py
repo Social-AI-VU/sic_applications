@@ -87,8 +87,7 @@ class RAGChatDemo(SICApplication):
         gpt_conf = GPTConf(
             openai_key=self.openai_api_key,
             system_message="You are a helpful AI assistant with access to a knowledge base about robotics, NLP, and computer vision. Use the provided context to answer questions accurately and cite sources when possible.",
-            model="gpt-4o-mini",
-            temp=0.7,
+            model="gpt-6-luna",
             max_tokens=500,
             response_format=None,
         )
