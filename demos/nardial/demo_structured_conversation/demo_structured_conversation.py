@@ -11,7 +11,7 @@ This demo depends on external services for speech, language understanding, and L
 -------------------------
 1. Install dependencies
 -------------------------
-    pip install "nardial[google-tts,dialogflow,openai]"
+    pip install "nardial[google-tts,dialogflow,llm]"
 -------------------------
 2. Configure credentials
 -------------------------
@@ -35,25 +35,27 @@ You MUST run these in separate terminals BEFORE starting the demo:
     .\conf\redis\redis-server.exe .\conf\redis\redis.conf
     run-dialogflow
     run-google-tts
-    run-gpt
+    run-llm
 =========================
 """
 
 import json
 import sys
+from os import environ
 from pathlib import Path
 
 from dotenv import load_dotenv
 from nardial.conversation_agent import ConversationAgent
 from nardial.interaction_orchestrator import InteractionConfig
 from nardial.providers.device.desktop import DesktopAdapter
-from nardial.providers.llm.openai_gpt import OpenAIGPTProvider
+from nardial.providers.llm.sic_llm import SICLLMProvider
 from nardial.providers.nlu.dialogflow import DialogflowNLUProvider
 from nardial.providers.tts.google import GoogleTTSConf, GoogleTTSProvider
 from nardial.session_manager import SessionManager
 from sic_framework.devices.common_desktop.desktop_speakers import SpeakersConf
 from sic_framework.devices.desktop import Desktop
 from sic_framework.services.dialogflow.dialogflow import DialogflowConf
+from sic_framework.services.llm import LLMConf
 
 BASE_DIR = Path(__file__).resolve().parent
 SIC_APPLICATIONS_DIR = BASE_DIR.parents[2]
@@ -106,8 +108,15 @@ if __name__ == "__main__":
 
     # --- LLM (optional) ---
     # Reads OPENAI_API_KEY from the environment (loaded via dotenv above).
-    # Pass api_key="..." explicitly if you prefer not to use dotenv.
-    llm = OpenAIGPTProvider()
+    # For another company or model, change the settings in LLMConf.
+    llm = SICLLMProvider(
+        conf=LLMConf(
+            provider="openai",
+            model="gpt-6-luna",
+            reasoning_effort="none",  # reasoning is slow in a conversation
+            api_key=environ["OPENAI_API_KEY"],
+        )
+    )
 
     # --- Behavioral config ---
     interaction_config = InteractionConfig(
