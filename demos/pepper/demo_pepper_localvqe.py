@@ -1,22 +1,22 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import time
+import wave
+
+# Import demo-specific modules
+from os.path import abspath, dirname, join
+
+import numpy as np
 from sic_framework.core import sic_logging
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices import Pepper
 from sic_framework.services.localvqe.localvqe_messages import (
     LocalVQEConf,
     RefAudioMessage,
 )
 from sic_framework.services.localvqe.localvqe_service import SICLocalVQE
-
-# Import demo-specific modules
-from os.path import abspath, dirname, join
-import time
-import wave
-
-import numpy as np
 
 
 class PepperLocalVQEDemo(SICApplication):
@@ -30,8 +30,8 @@ class PepperLocalVQEDemo(SICApplication):
     IMPORTANT:
     LocalVQE service needs to be running:
     1. pip install --upgrade "social-interaction-cloud[localvqe]"
-        Note: quote the extra (zsh). The native build runs during the
-        install; the default model downloads on first service start.
+        Note: quote the extra (zsh). The model downloads when the service
+        starts for the first time.
     2. run-localvqe
 
     NOTE: Make sure to set the correct Pepper robot IP address in the
@@ -98,9 +98,7 @@ class PepperLocalVQEDemo(SICApplication):
 
         self.pepper = Pepper(ip=self.pepper_ip)
 
-        self.localvqe = SICLocalVQE(
-            input_source=self.pepper.mic, conf=LocalVQEConf(use_ref=True)
-        )
+        self.localvqe = SICLocalVQE(input_source=self.pepper.mic, conf=LocalVQEConf())
 
         self.localvqe.register_callback(self.on_enhanced)
 
@@ -121,14 +119,15 @@ class PepperLocalVQEDemo(SICApplication):
             chunk_seconds = self.chunk_samples / float(self.sample_rate)
             start = time.time()
             for i, offset in enumerate(range(0, len(self.far_end), chunk_bytes)):
-                chunk = self.far_end[offset:offset + chunk_bytes]
+                chunk = self.far_end[offset : offset + chunk_bytes]
+                # reference first, so that it arrives before its echo
+                self.localvqe.send_message(
+                    RefAudioMessage(chunk, self.sample_rate, is_stream=True)
+                )
                 self.pepper.speaker.request(
                     AudioRequest(
                         self.to_stereo(chunk), self.sample_rate, is_stream=True
                     )
-                )
-                self.localvqe.send_message(
-                    RefAudioMessage(chunk, self.sample_rate, is_stream=True)
                 )
                 delay = start + (i + 1) * chunk_seconds - time.time()
                 if delay > 0:

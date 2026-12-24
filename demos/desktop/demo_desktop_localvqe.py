@@ -1,9 +1,16 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import time
+import wave
+
+# Import demo-specific modules
+from os.path import abspath, dirname, join
+
+import numpy as np
 from sic_framework.core import sic_logging
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_desktop.desktop_microphone import MicrophoneConf
 from sic_framework.devices.common_desktop.desktop_speakers import SpeakersConf
 from sic_framework.devices.desktop import Desktop
@@ -12,13 +19,6 @@ from sic_framework.services.localvqe.localvqe_messages import (
     RefAudioMessage,
 )
 from sic_framework.services.localvqe.localvqe_service import SICLocalVQE
-
-# Import demo-specific modules
-from os.path import abspath, dirname, join
-import time
-import wave
-
-import numpy as np
 
 
 class DesktopLocalVQEDemo(SICApplication):
@@ -31,8 +31,8 @@ class DesktopLocalVQEDemo(SICApplication):
     IMPORTANT:
     LocalVQE service needs to be running:
     1. pip install --upgrade "social-interaction-cloud[localvqe]"
-        Note: quote the extra (zsh). The native build runs during the
-        install; the default model downloads on first service start.
+        Note: quote the extra (zsh). The model downloads when the service
+        starts for the first time.
     2. run-localvqe
 
     NOTE: open speakers are required - they produce the echo being cancelled.
@@ -96,9 +96,7 @@ class DesktopLocalVQEDemo(SICApplication):
             speakers_conf=SpeakersConf(sample_rate=self.sample_rate),
         )
 
-        self.localvqe = SICLocalVQE(
-            input_source=self.desktop.mic, conf=LocalVQEConf(use_ref=True)
-        )
+        self.localvqe = SICLocalVQE(input_source=self.desktop.mic, conf=LocalVQEConf())
 
         self.localvqe.register_callback(self.on_enhanced)
 
@@ -126,7 +124,7 @@ class DesktopLocalVQEDemo(SICApplication):
             for i, offset in enumerate(range(0, len(self.far_end), chunk_bytes)):
                 self.localvqe.send_message(
                     RefAudioMessage(
-                        self.far_end[offset:offset + chunk_bytes],
+                        self.far_end[offset : offset + chunk_bytes],
                         self.sample_rate,
                         is_stream=True,
                     )

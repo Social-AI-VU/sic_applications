@@ -1,9 +1,17 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import threading
+import time
+import wave
+
+# Import demo-specific modules
+from os.path import abspath, dirname, join
+
+import numpy as np
 from sic_framework.core import sic_logging
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices import Pepper
 from sic_framework.services.localvqe.localvqe_messages import (
     LocalVQEConf,
@@ -15,14 +23,6 @@ from sic_framework.services.voice_detection.voice_detection import (
     VoiceDetectionConf,
     VoiceDetectionMessage,
 )
-
-# Import demo-specific modules
-from os.path import abspath, dirname, join
-import threading
-import time
-import wave
-
-import numpy as np
 
 
 class PepperVADLocalVQEDemo(SICApplication):
@@ -36,8 +36,7 @@ class PepperVADLocalVQEDemo(SICApplication):
     IMPORTANT:
     LocalVQE and VoiceDetection services need to be running:
     1. pip install --upgrade "social-interaction-cloud[localvqe]"
-       and "social-interaction-cloud[voice-detection]" (quote the extras -
-       zsh; the native build and model download need no extra steps)
+       and "social-interaction-cloud[voice-detection]" (quote the extras - zsh)
     2. run-localvqe
     3. run-voice-detection
 
@@ -117,9 +116,7 @@ class PepperVADLocalVQEDemo(SICApplication):
 
         self.pepper = Pepper(ip=self.pepper_ip)
 
-        self.localvqe = SICLocalVQE(
-            input_source=self.pepper.mic, conf=LocalVQEConf(use_ref=True)
-        )
+        self.localvqe = SICLocalVQE(input_source=self.pepper.mic, conf=LocalVQEConf())
 
         # VAD listens to the enhanced output, not the raw mic (which hears the
         # clip itself); resume only after 0.8 s of silence to avoid stutter.
@@ -133,20 +130,14 @@ class PepperVADLocalVQEDemo(SICApplication):
     def stream_far_end(self):
         """
         Loop the clip in paced chunks to the robot speaker and, identically, to
-        the reference. While paused the reference carries the silence the
-        speaker plays (both streams must keep flowing); the position is held.
+        the reference. While paused nothing is sent and the position is held.
         """
         chunk_bytes = self.chunk_samples * 2
         chunk_seconds = self.chunk_samples / float(self.sample_rate)
-        silence = b"\x00" * chunk_bytes
         pos = 0
         next_deadline = time.time()
         while not self.shutdown_event.is_set():
-            if self.paused.is_set():
-                self.localvqe.send_message(
-                    RefAudioMessage(silence, self.sample_rate, is_stream=True)
-                )
-            else:
+            if not self.paused.is_set():
                 end = pos + chunk_bytes
                 chunk = self.far_end[pos:end]
                 if end >= len(self.far_end):  # loop the clip at end-of-file
@@ -154,13 +145,14 @@ class PepperVADLocalVQEDemo(SICApplication):
                     pos = end - len(self.far_end)
                 else:
                     pos = end
+                # reference first, so that it arrives before its echo
+                self.localvqe.send_message(
+                    RefAudioMessage(chunk, self.sample_rate, is_stream=True)
+                )
                 self.pepper.speaker.request(
                     AudioRequest(
                         self.to_stereo(chunk), self.sample_rate, is_stream=True
                     )
-                )
-                self.localvqe.send_message(
-                    RefAudioMessage(chunk, self.sample_rate, is_stream=True)
                 )
             next_deadline += chunk_seconds
             delay = next_deadline - time.time()

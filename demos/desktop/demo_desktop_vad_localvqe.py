@@ -1,9 +1,17 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import threading
+import time
+import wave
+
+# Import demo-specific modules
+from os.path import abspath, dirname, join
+
+import numpy as np
 from sic_framework.core import sic_logging
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.core.message_python2 import AudioMessage
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_desktop.desktop_microphone import MicrophoneConf
 from sic_framework.devices.common_desktop.desktop_speakers import SpeakersConf
 from sic_framework.devices.desktop import Desktop
@@ -18,14 +26,6 @@ from sic_framework.services.voice_detection.voice_detection import (
     VoiceDetectionMessage,
 )
 
-# Import demo-specific modules
-from os.path import abspath, dirname, join
-import threading
-import time
-import wave
-
-import numpy as np
-
 
 class DesktopVADLocalVQEDemo(SICApplication):
     """
@@ -37,8 +37,7 @@ class DesktopVADLocalVQEDemo(SICApplication):
     IMPORTANT:
     LocalVQE and VoiceDetection services need to be running:
     1. pip install --upgrade "social-interaction-cloud[localvqe]"
-       and "social-interaction-cloud[voice-detection]" (quote the extras -
-       zsh; the native build and model download need no extra steps)
+       and "social-interaction-cloud[voice-detection]" (quote the extras - zsh)
     2. run-localvqe
     3. run-voice-detection
 
@@ -113,9 +112,7 @@ class DesktopVADLocalVQEDemo(SICApplication):
             speakers_conf=SpeakersConf(sample_rate=self.sample_rate),
         )
 
-        self.localvqe = SICLocalVQE(
-            input_source=self.desktop.mic, conf=LocalVQEConf(use_ref=True)
-        )
+        self.localvqe = SICLocalVQE(input_source=self.desktop.mic, conf=LocalVQEConf())
 
         # VAD listens to the enhanced output, not the raw mic (which hears the
         # clip itself); resume only after 0.8 s of silence to avoid stutter.
@@ -129,20 +126,14 @@ class DesktopVADLocalVQEDemo(SICApplication):
     def stream_far_end(self):
         """
         Loop the clip in paced chunks to the speakers and, identically, to the
-        reference. While paused the reference carries the silence the speakers
-        play (both streams must keep flowing); the clip position is held.
+        reference. While paused nothing is sent and the clip position is held.
         """
         chunk_bytes = self.chunk_samples * 2
         chunk_seconds = self.chunk_samples / float(self.sample_rate)
-        silence = b"\x00" * chunk_bytes
         pos = 0
         next_deadline = time.time()
         while not self.shutdown_event.is_set():
-            if self.paused.is_set():
-                self.localvqe.send_message(
-                    RefAudioMessage(silence, self.sample_rate, is_stream=True)
-                )
-            else:
+            if not self.paused.is_set():
                 end = pos + chunk_bytes
                 chunk = self.far_end[pos:end]
                 if end >= len(self.far_end):  # loop the clip at end-of-file
@@ -150,11 +141,12 @@ class DesktopVADLocalVQEDemo(SICApplication):
                     pos = end - len(self.far_end)
                 else:
                     pos = end
-                self.desktop.speakers.send_message(
-                    AudioMessage(chunk, self.sample_rate)
-                )
+                # reference first, so that it arrives before its echo
                 self.localvqe.send_message(
                     RefAudioMessage(chunk, self.sample_rate, is_stream=True)
+                )
+                self.desktop.speakers.send_message(
+                    AudioMessage(chunk, self.sample_rate)
                 )
             next_deadline += chunk_seconds
             delay = next_deadline - time.time()
