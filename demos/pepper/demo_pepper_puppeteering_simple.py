@@ -1,6 +1,6 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # import device(s), service(s), and message(s) we will be using
 from sic_framework.devices import Pepper
@@ -65,7 +65,7 @@ class PepperPuppeteeringDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):

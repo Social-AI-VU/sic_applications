@@ -1,7 +1,16 @@
 # import basic SIC framework modules
+import json
+import os
+import threading
+import time
+
+# Import demo-specific modules
+import urllib.request
+import webbrowser
+
+from sic_framework.core import sic_logging
 from sic_framework.core.sic_application import SICApplication
 from sic_framework.core.utils import is_sic_instance
-from sic_framework.core import sic_logging
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.services.webserver.webserver_service import (
@@ -10,14 +19,6 @@ from sic_framework.services.webserver.webserver_service import (
     Webserver,
     WebserverConf,
 )
-
-# Import demo-specific modules
-import urllib.request
-import webbrowser
-import threading
-import time
-import json
-import os
 
 
 class AudienceSurveyDemo(SICApplication):
@@ -39,7 +40,9 @@ class AudienceSurveyDemo(SICApplication):
 
         self.port = 8080
         self.enable_tunnel = True
-        self.tunnel_provider = "cloudflared"  # or "ngrok" (requires the binary installed)
+        self.tunnel_provider = (
+            "cloudflared"  # or "ngrok" (requires the binary installed)
+        )
         self.survey_duration_s = 120
         self.question = "Audience survey: which option do you vote for?"
         self.options = ["Option A", "Option B", "Option C"]
@@ -61,7 +64,7 @@ class AudienceSurveyDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):
@@ -202,7 +205,9 @@ class AudienceSurveyDemo(SICApplication):
         """
         with self._lock:
             now = time.time()
-            seconds_left = max(0, int(round(self._ends_at - now))) if self._ends_at else 0
+            seconds_left = (
+                max(0, int(round(self._ends_at - now))) if self._ends_at else 0
+            )
             if self._voting_open and now >= self._ends_at:
                 self._voting_open = False
 
@@ -211,7 +216,9 @@ class AudienceSurveyDemo(SICApplication):
             for opt in self.options:
                 count = int(self._vote_counts.get(opt, 0))
                 pct = (count / total * 100.0) if total > 0 else 0.0
-                results.append({"option": opt, "count": count, "percent": round(pct, 1)})
+                results.append(
+                    {"option": opt, "count": count, "percent": round(pct, 1)}
+                )
 
             return {
                 "question": self.question,
@@ -237,7 +244,8 @@ class AudienceSurveyDemo(SICApplication):
                 self.webserver.send_message(
                     WebInfoMessage(
                         "audience_url",
-                        self._audience_url or f"http://{self.client_ip}:{self.port}/vote.html",
+                        self._audience_url
+                        or f"http://{self.client_ip}:{self.port}/vote.html",
                     )
                 )
             except Exception as e:

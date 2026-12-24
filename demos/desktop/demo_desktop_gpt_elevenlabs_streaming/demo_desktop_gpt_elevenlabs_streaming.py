@@ -1,25 +1,25 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import os
+import queue
+import re
+import threading
+from os import environ
+
+# import demo-specific modules
+from dotenv import load_dotenv
 from sic_framework.core import sic_logging
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_desktop.desktop_speakers import SpeakersConf
 from sic_framework.devices.desktop import Desktop
 from sic_framework.services.elevenlabs_tts.elevenlabs_tts import (
-    ElevenLabsTTS, 
-    ElevenLabsTTSConf, 
-    GetElevenLabsSpeechRequest
-    )
-from sic_framework.services.llm import GPT, GPTConf, GPTRequest
-
-# import demo-specific modules
-from dotenv import load_dotenv
-from os import environ
-import threading
-import queue
-import os
-import re
+    ElevenLabsTTS,
+    ElevenLabsTTSConf,
+    GetElevenLabsSpeechRequest,
+)
+from sic_framework.services.llm import LLM, LLMConf, LLMRequest
 
 # Matches whitespace following a sentence-ending punctuation mark
 _SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
@@ -29,19 +29,19 @@ SAMPLE_RATE = 22050
 
 class GPTElevenLabsStreamingDemo(SICApplication):
     """
-    Streaming demo: GPT token stream -> ElevenLabs TTS -> Desktop speakers.
+    Streaming demo: LLM token stream -> ElevenLabs TTS -> Desktop speakers.
 
-    As GPT streams tokens, complete sentences are detected and sent to
+    As the LLM streams tokens, complete sentences are detected and sent to
     ElevenLabs immediately for synthesis, so audio playback starts before
-    GPT has finished generating the full response.
+    the LLM has finished generating the full response.
 
     Requirements:
-    1. pip install social-interaction-cloud[openai-gpt,elevenlabs-tts]
+    1. pip install social-interaction-cloud[llm,elevenlabs-tts]
     2. OPENAI_API_KEY and ELEVENLABS_API_KEY in conf/.env
     3. Install Docker Desktop (services start automatically via docker-compose.yml)
 
     Manual alternative (without Docker auto-start):
-    - run-gpt
+    - run-llm
     - run-elevenlabs-tts
     """
 
@@ -53,13 +53,13 @@ class GPTElevenLabsStreamingDemo(SICApplication):
         self.env_path = env_path
         self._provided_api_key = api_key
 
-        self.gpt = None
+        self.llm = None
         self.tts = None
         self.desktop = None
 
         self._text_buffer = ""
         self._sentence_queue = queue.Queue()
-        self._gpt_done = threading.Event()
+        self._llm_done = threading.Event()
 
         self.set_log_level(sic_logging.INFO)
 
@@ -75,18 +75,12 @@ class GPTElevenLabsStreamingDemo(SICApplication):
         if self.env_path:
             load_dotenv(self.env_path)
 
-        self.api_key = (
-            self._provided_api_key or os.getenv("ELEVENLABS_API_KEY")
-        )
+        self.api_key = self._provided_api_key or os.getenv("ELEVENLABS_API_KEY")
 
         if not self.api_key:
-            raise ValueError(
-                "No ElevenLabs API key found. Set ELEVENLABS_API_KEY."
-            )
+            raise ValueError("No ElevenLabs API key found. Set ELEVENLABS_API_KEY.")
 
-        self.desktop = Desktop(
-            speakers_conf=SpeakersConf(sample_rate=SAMPLE_RATE)
-        )
+        self.desktop = Desktop(speakers_conf=SpeakersConf(sample_rate=SAMPLE_RATE))
 
         tts_conf = ElevenLabsTTSConf(
             api_key=self.api_key,
@@ -95,20 +89,20 @@ class GPTElevenLabsStreamingDemo(SICApplication):
         )
         self.tts = ElevenLabsTTS(conf=tts_conf)
 
-        conf = GPTConf(
-            openai_key=environ["OPENAI_API_KEY"],
-            system_message=(
-                "You are a helpful assistant. Keep responses concise."
-            ),
-            model="gpt-4o-mini",
+        conf = LLMConf(
+            provider="openai",
+            api_key=environ["OPENAI_API_KEY"],
+            system_message=("You are a helpful assistant. Keep responses concise."),
+            model="gpt-6-luna",
+            reasoning_effort="none",
             max_tokens=300,
         )
-        self.gpt = GPT(conf=conf)
-        self.gpt.register_callback(self._on_stream_chunk)
+        self.llm = LLM(conf=conf)
+        self.llm.register_callback(self._on_stream_chunk)
 
     def _on_stream_chunk(self, message):
         """
-        Fires for every GPT response event.
+        Fires for every LLM response event.
 
         Intermediate chunks (is_stream_chunk=True) are buffered and split
         on sentence boundaries. The final event flushes any remaining text.
@@ -136,7 +130,7 @@ class GPTElevenLabsStreamingDemo(SICApplication):
                 self._sentence_queue.put(remainder)
             self._text_buffer = ""
             print()
-            self._gpt_done.set()
+            self._llm_done.set()
 
     def _speak_sentences(self):
         """Worker thread: synthesize and play each queued sentence in order."""
@@ -144,7 +138,7 @@ class GPTElevenLabsStreamingDemo(SICApplication):
             try:
                 sentence = self._sentence_queue.get(timeout=0.1)
             except queue.Empty:
-                if self._gpt_done.is_set() and self._sentence_queue.empty():
+                if self._llm_done.is_set() and self._sentence_queue.empty():
                     break
                 continue
 
@@ -154,9 +148,7 @@ class GPTElevenLabsStreamingDemo(SICApplication):
                     GetElevenLabsSpeechRequest(text=sentence, mode="batch")
                 )
                 self.logger.info(
-                    "Got {} bytes, playing audio...".format(
-                        len(reply.waveform)
-                    )
+                    "Got {} bytes, playing audio...".format(len(reply.waveform))
                 )
                 self.desktop.speakers.request(
                     AudioRequest(reply.waveform, reply.sample_rate)
@@ -166,9 +158,7 @@ class GPTElevenLabsStreamingDemo(SICApplication):
                 self.logger.error("TTS error: {}".format(e))
 
     def run(self):
-        self.logger.info(
-            "GPT + ElevenLabs Streaming Demo. Type 'quit' to exit."
-        )
+        self.logger.info("LLM + ElevenLabs Streaming Demo. Type 'quit' to exit.")
 
         try:
             while not self.shutdown_event.is_set():
@@ -180,7 +170,7 @@ class GPTElevenLabsStreamingDemo(SICApplication):
 
                 # Reset per-turn state
                 self._text_buffer = ""
-                self._gpt_done.clear()
+                self._llm_done.clear()
                 while not self._sentence_queue.empty():
                     try:
                         self._sentence_queue.get_nowait()
@@ -194,7 +184,9 @@ class GPTElevenLabsStreamingDemo(SICApplication):
                 audio_thread.start()
 
                 print("AI: ", end="", flush=True)
-                self.gpt.request(GPTRequest(prompt=user_input, stream=True))
+                reply = self.llm.request(LLMRequest(prompt=user_input, stream=True))
+                if reply.error:
+                    self.logger.error("No complete answer: {}".format(reply.error))
 
                 # Wait for all audio to finish before next turn
                 audio_thread.join()

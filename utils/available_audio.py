@@ -5,8 +5,9 @@ When run as a script, it will print the name and other basic information for eac
 Intended for use in environments where you need to determine device indices for configuring audio input/output in other applications.
 """
 
-import pyaudio
 import json
+
+import pyaudio
 
 
 class AvailableAudio:

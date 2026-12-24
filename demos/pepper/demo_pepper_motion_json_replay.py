@@ -1,6 +1,9 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+# import demo-specific modules
+import json
+
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # import device(s), service(s), and message(s) we will be using
 from sic_framework.devices import Pepper
@@ -14,9 +17,6 @@ from sic_framework.devices.common_naoqi.naoqi_motion_recorder import (
     PlayRecording,
 )
 from sic_framework.devices.common_naoqi.naoqi_stiffness import Stiffness
-
-# import demo-specific modules
-import json
 
 # ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Configuration
@@ -68,7 +68,7 @@ class PepperMotionReplayDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):

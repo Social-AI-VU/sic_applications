@@ -1,6 +1,6 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices import Nao
@@ -31,7 +31,7 @@ class NaoButtonDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_button_press(self, button_message):

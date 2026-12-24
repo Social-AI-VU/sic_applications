@@ -1,22 +1,23 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
-from sic_framework.core import sic_logging
+import os
+import threading
+import time
 
-# Import the device(s), service(s), and message(s) we will be using
-from sic_framework.services.webserver.webserver_service import Webserver, WebserverConf
+# import demo-specific modules
+import urllib.request
+import webbrowser
+
+from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
+from sic_framework.devices import Pepper
 from sic_framework.devices.common_pepper.pepper_tablet import (
     ClearDisplayMessage,
     UrlMessage,
     WifiConnectRequest,
 )
-from sic_framework.devices import Pepper
 
-# import demo-specific modules
-import urllib.request
-import webbrowser
-import threading
-import time
-import os
+# Import the device(s), service(s), and message(s) we will be using
+from sic_framework.services.webserver.webserver_service import Webserver, WebserverConf
 
 # -------------------------------------------------------------------------------
 # Configuration
@@ -32,6 +33,7 @@ WIFI_SECURITY = "wpa2"  # one of: "open", "wep", "wpa", "wpa2"
 # Local webserver settings.
 WEB_PORT = 8080
 AUTO_OPEN_LOCAL_BROWSER = True
+
 
 class PepperTabletWebserverDemo(SICApplication):
     """
@@ -55,7 +57,7 @@ class PepperTabletWebserverDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):
@@ -76,7 +78,9 @@ class PepperTabletWebserverDemo(SICApplication):
 
         if AUTO_OPEN_LOCAL_BROWSER:
             local_url = "http://localhost:{}/".format(WEB_PORT)
-            threading.Thread(target=lambda: self._open_when_ready(local_url), daemon=True).start()
+            threading.Thread(
+                target=lambda: self._open_when_ready(local_url), daemon=True
+            ).start()
             self.logger.info("Local preview URL: %s", local_url)
 
     def _start_webserver(self):
@@ -116,7 +120,9 @@ class PepperTabletWebserverDemo(SICApplication):
             if response:
                 self.logger.info("Tablet Wi-Fi connection request succeeded.")
             else:
-                self.logger.warning("Tablet Wi-Fi connection request returned no response.")
+                self.logger.warning(
+                    "Tablet Wi-Fi connection request returned no response."
+                )
         except Exception as e:
             self.logger.error("Failed to connect tablet Wi-Fi: %s", e)
 

@@ -7,7 +7,7 @@ repos:
         args: ["--profile", "black"]  # Ensure isort is compatible with black
 
   - repo: https://github.com/psf/black
-    rev: 24.10.0
+    rev: 26.10.1
     hooks:
       - id: black
 

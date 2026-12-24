@@ -1,10 +1,10 @@
 # import basic SIC framework components
 from sic_framework.core import sic_logging
 from sic_framework.core.sic_application import SICApplication
+from sic_framework.devices.common_franka.franka_motion_recorder import GoHomeRequest
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices.franka import Franka
-from sic_framework.devices.common_franka.franka_motion_recorder import GoHomeRequest
 
 
 class FrankaGoHomeDemo(SICApplication):

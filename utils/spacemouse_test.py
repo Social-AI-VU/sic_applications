@@ -6,8 +6,9 @@ current state from the device and prints the x, y, z translation values every 0.
 Automatically closes the device when finished.
 """
 
-import pyspacemouse
 import time
+
+import pyspacemouse
 
 # Context manager (recommended) - automatically closes device
 with pyspacemouse.open() as device:

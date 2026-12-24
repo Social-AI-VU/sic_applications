@@ -1,14 +1,15 @@
 # import basic SIC framework components
-from sic_framework.core.sic_application import SICApplication
+import wave
+
+# import demo-specific modules
+from os.path import abspath, dirname, join
+
 from sic_framework.core import sic_logging
 
 # import devices, messages, and services we will be using
 from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices import Nao
-
-# import demo-specific modules
-from os.path import abspath, dirname, join
-import wave
 
 
 class NaoSpeakersDemo(SICApplication):
@@ -24,7 +25,9 @@ class NaoSpeakersDemo(SICApplication):
         # Demo-specific initialization
         self.nao_ip = "XXX"
         app_root = dirname(dirname(dirname(__file__)))
-        self.audio_file = abspath(join(app_root, "example_media", "audio", "demo_audio.wav"))
+        self.audio_file = abspath(
+            join(app_root, "example_media", "audio", "demo_audio.wav")
+        )
         self.nao = None
         self.wavefile = None
         self.samplerate = None
@@ -36,7 +39,7 @@ class NaoSpeakersDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):

@@ -11,7 +11,6 @@ import sys
 from typing import Any
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
-
 from sic_framework.core.sic_application import SICApplication
 from sic_framework.mcp.mcp_server import call_tool_text
 from sic_framework.mcp.nao import print_mcp_stdio_spawn_help
@@ -19,7 +18,10 @@ from sic_framework.mcp.nao import print_mcp_stdio_spawn_help
 # Spoken via MCP say_text once the server session is up (stub mode logs only).
 READY_ANNOUNCEMENT = "I'm ready when you are!"
 
+DEFAULT_AGENT_MODEL = "openai:gpt-6-luna"
+
 __all__ = [
+    "DEFAULT_AGENT_MODEL",
     "NaoMcpSICApplication",
     "READY_ANNOUNCEMENT",
     "format_message",
@@ -106,6 +108,7 @@ class NaoMcpSICApplication(SICApplication):
         exclude_mcp_tools: frozenset[str] = frozenset(),
     ) -> Any:
         from langchain.agents import create_agent
+        from langchain.chat_models import init_chat_model
         from langchain_mcp_adapters.client import MultiServerMCPClient
         from langchain_mcp_adapters.tools import load_mcp_tools
         from langgraph.checkpoint.memory import InMemorySaver
@@ -135,8 +138,12 @@ class NaoMcpSICApplication(SICApplication):
                 if exclude_mcp_tools:
                     # Voice demo drives listen_for_speech itself; the agent must not block on mic.
                     tools = [t for t in tools if t.name not in exclude_mcp_tools]
+                # Without reasoning the robot reacts faster, and one of the two OpenAI APIs requires it for tools.
+                settings = (
+                    {"reasoning_effort": "none"} if model == DEFAULT_AGENT_MODEL else {}
+                )
                 agent = create_agent(
-                    model,
+                    init_chat_model(model, **settings),
                     tools,
                     system_prompt=system_prompt,
                     checkpointer=InMemorySaver(),

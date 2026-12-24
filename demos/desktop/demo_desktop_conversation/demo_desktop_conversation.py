@@ -1,5 +1,16 @@
 # Import basic SIC framework components
-from sic_framework.core.sic_application import SICApplication
+import json
+import queue
+import threading
+from os import environ
+
+# Import demo-specific modules
+from os.path import abspath, join
+from subprocess import call
+from time import sleep
+
+import cv2
+import numpy as np
 from sic_framework.core import sic_logging, utils_cv2
 
 # Import the device(s), service(s), and message(s) we will be using
@@ -8,7 +19,7 @@ from sic_framework.core.message_python2 import (
     BoundingBoxesMessage,
     CompressedImageMessage,
 )
-
+from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_desktop.desktop_camera import DesktopCameraConf
 from sic_framework.devices.common_desktop.desktop_speakers import SpeakersConf
 from sic_framework.devices.desktop import Desktop
@@ -23,24 +34,13 @@ from sic_framework.services.google_tts.google_tts import (
     Text2Speech,
     Text2SpeechConf,
 )
-from sic_framework.services.llm import GPT, GPTConf, GPTRequest
-
-# Import demo-specific modules
-from os.path import abspath, join
-from subprocess import call
-from time import sleep
-from os import environ
-import numpy as np
-import threading
-import queue
-import json
-import cv2
+from sic_framework.services.llm import LLM, LLMConf, LLMRequest
 
 
 class ConversationApp(SICApplication):
     """
 
-    This demo shows how to use the dialogflow to get a transcript and an OpenAI GPT model to get responses to user input,
+    This demo shows how to use the dialogflow to get a transcript and an LLM of OpenAI to get responses to user input,
     and a secret API key is required to run it
 
 
@@ -71,7 +71,7 @@ class ConversationApp(SICApplication):
 
     Third, install dependencies and start services:
 
-    1. pip install --upgrade social-interaction-cloud[dialogflow,google-tts,openai-gpt]
+    1. pip install --upgrade social-interaction-cloud[dialogflow,google-tts,llm]
         Note: on macOS you might need use quotes pip install --upgrade "social-interaction-cloud[...]"
     2. Install Docker Desktop (services start automatically via docker-compose.yml)
 
@@ -79,7 +79,7 @@ class ConversationApp(SICApplication):
     - run-face-detection
     - run-dialogflow
     - run-google-tts
-    - run-gpt
+    - run-llm
     """
 
     def __init__(self, google_keyfile_path, local_tts=False):
@@ -99,7 +99,7 @@ class ConversationApp(SICApplication):
         self.sees_face = False
         self.desktop = None
         self.face_rec = None
-        self.gpt = None
+        self.llm = None
         self.dialogflow = None
         self.can_listen = True
         self.session_id = np.random.randint(10000)
@@ -111,14 +111,14 @@ class ConversationApp(SICApplication):
 
         # set log file path if needed
         # self.set_log_file_path("/path/to/log/directory")
-        
+
         # Load environment variables
         self.load_env("../../../conf/.env")
 
         self.setup()
 
     def setup(self):
-        """Initialize and configure Desktop, GPT, and Dialogflow."""
+        """Initialize and configure Desktop, LLM, and Dialogflow."""
         self.logger.info("Setting up Conversation App...")
 
         # Create camera configuration using fx and fy to resize the image along x- and y-axis, and possibly flip image
@@ -143,13 +143,18 @@ class ConversationApp(SICApplication):
         self.desktop.camera.register_callback(self._on_image)
         self.face_rec.register_callback(self._on_faces)
 
-        # Setup GPT client
+        # Setup LLM client
         # Generate your personal env api key here: https://platform.openai.com/api-keys
         # Either add your env key to your systems variables (and do not provide an env_path) or
         # create a .env file in the conf/ folder and add your key there like this:
         # OPENAI_API_KEY="your key"
-        conf = GPTConf(openai_key=environ["OPENAI_API_KEY"])
-        self.gpt = GPT(conf=conf)
+        conf = LLMConf(
+            provider="openai",
+            model="gpt-6-luna",
+            reasoning_effort="none",
+            api_key=environ["OPENAI_API_KEY"],
+        )
+        self.llm = LLM(conf=conf)
 
         # set up the config for dialogflow
         dialogflow_conf = DialogflowConf(
@@ -274,15 +279,17 @@ class ConversationApp(SICApplication):
             self.speak("What is your favorite hobby?")
             reply = self.dialogflow.request(GetIntentRequest(self.session_id))
             if reply.response.query_result.query_text:
-                gpt_response = self.gpt.request(
-                    GPTRequest(
+                llm_response = self.llm.request(
+                    LLMRequest(
                         f"You are a chat bot. The bot just asked about a hobby of the user make a brief "
                         f"positive comment about the hobby and ask a "
                         f"follow up question expanding the conversation."
                         f'This was the input by the user: "{reply.response.query_result.query_text}"'
                     )
                 )
-                self.speak(gpt_response.response)
+                if llm_response.error:
+                    raise RuntimeError(llm_response.error)
+                self.speak(llm_response.response)
 
             self.logger.info("Chat completed")
         except Exception as e:

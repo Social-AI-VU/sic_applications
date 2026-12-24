@@ -15,9 +15,11 @@ Purpose:
 
 import argparse
 
-import mini.pkg_tool as Tool
 import mini.mini_sdk as MiniSdk
+import mini.pkg_tool as Tool
+
 MiniSdk.set_robot_type(MiniSdk.RobotType.EDU)
+
 
 def _run_check(robot_id: str, check_name: str, command: str) -> None:
     """Send one run_py_pkg command to the target robot and print context."""
@@ -53,16 +55,16 @@ def main() -> None:
             check_name="Kill sshd",
             command="pkill -f sshd",
         )
-        print("\nDone. sshd kill command sent. Re-run this script without --kill-sshd to verify status.")
+        print(
+            "\nDone. sshd kill command sent. Re-run this script without --kill-sshd to verify status."
+        )
         return
 
     # Simple command to start a shell (and the SSH daemon again)
     _run_check(
         robot_id=args.mini_id,
         check_name="Simple echo hello",
-        command=(
-            "if echo hello >/dev/null 2>&1; then exit 0; else exit 21; fi"
-        ),
+        command=("if echo hello >/dev/null 2>&1; then exit 0; else exit 21; fi"),
     )
 
     print("\nDone. SSH daemon should be running now.")

@@ -1,10 +1,24 @@
 # import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
-from sic_framework.core.utils import is_sic_instance
+import json
+import os
+import socket
+import threading
+import time
+import urllib.request
+import webbrowser
+from dataclasses import dataclass
+from os.path import abspath, join
+
+# import demo-specific modules
+from typing import Dict, Optional
+
+import numpy as np
 from sic_framework.core import sic_logging
 
 # import the device(s), service(s), and message(s) we will be using
 from sic_framework.core.message_python2 import AudioMessage
+from sic_framework.core.sic_application import SICApplication
+from sic_framework.core.utils import is_sic_instance
 from sic_framework.services.dialogflow_cx.dialogflow_cx import (
     DetectIntentRequest,
     DialogflowCX,
@@ -17,20 +31,6 @@ from sic_framework.services.webserver.webserver_service import (
     Webserver,
     WebserverConf,
 )
-
-# import demo-specific modules
-from typing import Dict, Optional
-from dataclasses import dataclass
-from os.path import abspath, join
-import urllib.request
-import numpy as np
-import webbrowser
-import threading
-import socket
-import json
-import time
-import os
-
 
 DOCKER_WEBFILES_PATH = "/webfiles"
 
@@ -82,7 +82,7 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../../conf/.env")
-        
+
         self.setup()
 
     def setup(self):
@@ -111,11 +111,15 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
         self.webserver.register_callback(self.on_web_event)
 
         presenter_url = f"http://localhost:{self.web_port}"
-        threading.Thread(target=lambda: self._open_when_ready(presenter_url), daemon=True).start()
+        threading.Thread(
+            target=lambda: self._open_when_ready(presenter_url), daemon=True
+        ).start()
         self.logger.info(f"Local Web UI (this machine): {presenter_url}")
         threading.Thread(target=self._log_connection_urls, daemon=True).start()
 
-        with open(abspath(join("..", "..", "..", "conf", "google", "google-key.json"))) as f:
+        with open(
+            abspath(join("..", "..", "..", "conf", "google", "google-key.json"))
+        ) as f:
             self.keyfile_json = json.load(f)
 
         self.logger.info("Ready for multi-user Dialogflow sessions")
@@ -135,7 +139,9 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
             lan_ip = None
 
         if lan_ip and lan_ip not in ("127.0.0.1", "localhost"):
-            self.logger.info(f"LAN Web UI (same network devices): http://{lan_ip}:{self.web_port}")
+            self.logger.info(
+                f"LAN Web UI (same network devices): http://{lan_ip}:{self.web_port}"
+            )
 
         # If a tunnel is enabled, poll the /api/tunnel helper until it reports a public URL.
         api_url = f"http://127.0.0.1:{self.web_port}/api/tunnel"
@@ -156,7 +162,9 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
         if public_url:
             self.logger.info(f"Public Web UI (tunnel): {public_url}")
         else:
-            self.logger.info("No public Web UI available (tunnel not enabled or failed to start)")
+            self.logger.info(
+                "No public Web UI available (tunnel not enabled or failed to start)"
+            )
 
     def _open_when_ready(self, url: str) -> None:
         """
@@ -186,14 +194,21 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
         while True:
             candidate = int(np.random.randint(1, 1_000_000_000))
             with self._users_lock:
-                in_use = any(state.session_id == candidate for state in self._users.values())
+                in_use = any(
+                    state.session_id == candidate for state in self._users.values()
+                )
             if not in_use:
                 return candidate
 
     def _web_label(self, key: str, socket_id: str) -> str:
         return f"{key}::{socket_id}"
 
-    def _publish_to_user(self, socket_id: str, transcript: Optional[str] = None, agent_response: Optional[str] = None):
+    def _publish_to_user(
+        self,
+        socket_id: str,
+        transcript: Optional[str] = None,
+        agent_response: Optional[str] = None,
+    ):
         """
         Convenience helper: push transcript / agent_response updates for a single
         user to the web UI via WebInfo labels that are namespaced by socket_id.
@@ -203,11 +218,15 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
         try:
             if transcript is not None:
                 self.webserver.send_message(
-                    WebInfoMessage(self._web_label("user_transcript", socket_id), transcript)
+                    WebInfoMessage(
+                        self._web_label("user_transcript", socket_id), transcript
+                    )
                 )
             if agent_response is not None:
                 self.webserver.send_message(
-                    WebInfoMessage(self._web_label("agent_response", socket_id), agent_response)
+                    WebInfoMessage(
+                        self._web_label("agent_response", socket_id), agent_response
+                    )
                 )
         except Exception as e:
             self.logger.warning(f"Failed to publish update for socket {socket_id}: {e}")
@@ -241,13 +260,20 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
                 return
 
         session_id = self._new_session_id()
-        self.logger.info(f"Starting Dialogflow session {session_id} for socket {socket_id}")
+        self.logger.info(
+            f"Starting Dialogflow session {session_id} for socket {socket_id}"
+        )
 
         try:
             agent = self._create_user_agent()
         except Exception as e:
-            self.logger.error(f"Failed to create Dialogflow connector for {socket_id}: {e}")
-            self._publish_to_user(socket_id, agent_response=f"(failed to initialize Dialogflow connector: {e})")
+            self.logger.error(
+                f"Failed to create Dialogflow connector for {socket_id}: {e}"
+            )
+            self._publish_to_user(
+                socket_id,
+                agent_response=f"(failed to initialize Dialogflow connector: {e})",
+            )
             return
 
         stop_event = threading.Event()
@@ -269,7 +295,9 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
         with self._users_lock:
             self._users[socket_id] = state
 
-        self._publish_to_user(socket_id, transcript="—", agent_response="(listening...)")
+        self._publish_to_user(
+            socket_id, transcript="—", agent_response="(listening...)"
+        )
         worker.start()
 
     def _stop_user_session(self, socket_id: str) -> None:
@@ -282,7 +310,9 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
         if state is None:
             return
 
-        self.logger.info(f"Stopping Dialogflow session {state.session_id} for socket {socket_id}")
+        self.logger.info(
+            f"Stopping Dialogflow session {state.session_id} for socket {socket_id}"
+        )
         state.stop_event.set()
         try:
             state.agent.stop_component()
@@ -316,7 +346,9 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
                     break
                 start_listening_event.clear()
 
-                self.logger.info(f"[{socket_id}] Conversation turn (session {session_id})")
+                self.logger.info(
+                    f"[{socket_id}] Conversation turn (session {session_id})"
+                )
                 try:
                     reply = agent.request(DetectIntentRequest(session_id))
                 except Exception as e:
@@ -337,14 +369,18 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
 
                 self.logger.info(f"[{socket_id}] Transcript: {transcript}")
                 self.logger.info(f"[{socket_id}] Agent reply: {response}")
-                self._publish_to_user(socket_id, transcript=transcript, agent_response=response)
+                self._publish_to_user(
+                    socket_id, transcript=transcript, agent_response=response
+                )
                 # Notify this client that the turn has completed, so it can auto-stop the mic.
                 try:
                     self.webserver.send_message(
                         WebInfoMessage(self._web_label("turn_done", socket_id), True)
                     )
                 except Exception as e:
-                    self.logger.warning(f"Failed to publish turn_done for socket {socket_id}: {e}")
+                    self.logger.warning(
+                        f"Failed to publish turn_done for socket {socket_id}: {e}"
+                    )
         finally:
             try:
                 agent.stop_component()
@@ -393,20 +429,28 @@ class DialogflowCXMultiUserWebDemo(SICApplication):
             try:
                 audio_bytes = bytes(int(b) & 0xFF for b in audio_list)
             except Exception as e:
-                self.logger.warning(f"Invalid audio payload for socket {socket_id}: {e}")
+                self.logger.warning(
+                    f"Invalid audio payload for socket {socket_id}: {e}"
+                )
                 return
 
             sample_rate = int(data.get("sample_rate") or 44100)
             try:
-                state.agent.send_message(AudioMessage(audio_bytes, sample_rate=sample_rate))
+                state.agent.send_message(
+                    AudioMessage(audio_bytes, sample_rate=sample_rate)
+                )
             except Exception as e:
                 self.logger.error(f"[{socket_id}] Failed to forward audio chunk: {e}")
         elif event_type == "stop_audio":
             # Signal Dialogflow to finalize the current turn.
             try:
-                state.agent.send_message(StopListeningMessage(session_id=state.session_id))
+                state.agent.send_message(
+                    StopListeningMessage(session_id=state.session_id)
+                )
             except Exception as e:
-                self.logger.error(f"[{socket_id}] Failed to send StopListeningMessage: {e}")
+                self.logger.error(
+                    f"[{socket_id}] Failed to send StopListeningMessage: {e}"
+                )
 
     def run(self):
         """

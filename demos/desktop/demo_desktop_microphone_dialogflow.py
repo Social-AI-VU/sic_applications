@@ -1,6 +1,12 @@
 # Import basic SIC framework modules
-from sic_framework.core.sic_application import SICApplication
+import json
+
+# Import demo-specific modules
+from os.path import abspath, join
+
+import numpy as np
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # Import the device(s), service(s), and message(s) we will be using
 from sic_framework.devices.desktop import Desktop
@@ -9,11 +15,6 @@ from sic_framework.services.dialogflow.dialogflow import (
     DialogflowConf,
     GetIntentRequest,
 )
-
-# Import demo-specific modules
-from os.path import abspath, join
-import numpy as np
-import json
 
 
 class DialogflowDemo(SICApplication):
@@ -43,7 +44,7 @@ class DialogflowDemo(SICApplication):
 
         self.set_log_level(sic_logging.INFO)
 
-        # Random session ID is necceessary for Dialogflow
+        # Random session ID is necessary for Dialogflow
         self.session_id = np.random.randint(10000)
 
         # Log files will only be written if set_log_file is called. Must be a valid full path to a directory.
@@ -51,7 +52,7 @@ class DialogflowDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_dialog(self, message):

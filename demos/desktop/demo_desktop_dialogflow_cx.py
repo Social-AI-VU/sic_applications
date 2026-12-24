@@ -1,6 +1,12 @@
 # import basic SIC framework components
-from sic_framework.core.sic_application import SICApplication
+import json
+
+# import demo-specific modules
+from os.path import abspath, join
+
+import numpy as np
 from sic_framework.core import sic_logging
+from sic_framework.core.sic_application import SICApplication
 
 # Import devices, messages, and services we will be using
 from sic_framework.devices.desktop import Desktop
@@ -9,11 +15,6 @@ from sic_framework.services.dialogflow_cx.dialogflow_cx import (
     DialogflowCX,
     DialogflowCXConf,
 )
-
-# import demo-specific modules
-from os.path import abspath, join
-import numpy as np
-import json
 
 
 class DialogflowCXDemo(SICApplication):
@@ -55,7 +56,7 @@ class DialogflowCXDemo(SICApplication):
 
         # Load environment variables
         self.load_env("../../conf/.env")
-        
+
         self.setup()
 
     def on_recognition(self, message):

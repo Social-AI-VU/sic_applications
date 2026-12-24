@@ -26,20 +26,18 @@ from os.path import join
 from pathlib import Path
 from typing import Any
 
+from _nao_mcp_client_common import (
+    DEFAULT_AGENT_MODEL,
+    NaoMcpSICApplication,
+    print_delta,
+    print_mcp_stdio_spawn_help,
+)
 from langchain_core.messages import HumanMessage
-
 from sic_framework.core import sic_logging
-
 from sic_framework.mcp.nao import (
     mcp_stdio_connection,
     nao_mcp_session_log_dir,
     resolve_robot_ip,
-)
-
-from _nao_mcp_client_common import (
-    NaoMcpSICApplication,
-    print_delta,
-    print_mcp_stdio_spawn_help,
 )
 
 
@@ -166,7 +164,7 @@ def main() -> None:
     parser.add_argument(
         "--model",
         type=str,
-        default=os.environ.get("NAO_MCP_AGENT_MODEL", "openai:gpt-4o-mini"),
+        default=os.environ.get("NAO_MCP_AGENT_MODEL", DEFAULT_AGENT_MODEL),
     )
     parser.add_argument(
         "--thread-id",
@@ -185,7 +183,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    log_dir = (args.log_dir or "").strip() or nao_mcp_session_log_dir(caller_file=__file__)
+    log_dir = (args.log_dir or "").strip() or nao_mcp_session_log_dir(
+        caller_file=__file__
+    )
 
     robot_ip = (args.robot_ip or "").strip() or None
     # Spawns sic_framework.mcp.nao.nao_mcp_server; no STT env (keyboard input only).
