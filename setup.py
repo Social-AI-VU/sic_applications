@@ -5,7 +5,7 @@ setup(
     version="2.0.0",
     packages=find_packages(),
     install_requires=[
-        "social-interaction-cloud>=2.5.1",
+        "social-interaction-cloud>=2.5.3",
     ],
     extras_require={
         "dev": [
