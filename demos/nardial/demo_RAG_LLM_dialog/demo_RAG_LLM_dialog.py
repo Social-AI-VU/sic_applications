@@ -12,7 +12,7 @@ This demo depends on external services for speech, language understanding, and L
 -------------------------
 1. Install dependencies
 -------------------------
-    pip install "nardial[google-tts,dialogflow,openai]"
+    pip install "nardial[google-tts,dialogflow,llm]"
 -------------------------
 2. Configure credentials
 -------------------------
@@ -31,22 +31,26 @@ You MUST run these in separate terminals BEFORE starting the demo:
     run-redis --data-dir <path to where you want to save vector database>
     run-dialogflow
     run-google-tts
-    run-gpt
+    run-llm
 
 NOTE: you need to have Docker installed to be able to use the RedisStack image (includes the Vector Search module) when you run 'run-redis'.
 =========================
 """
 
+import json
 import sys
+from os import environ
 
 # import other libraries
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Import Nardial basics
 from nardial.conversation_agent import ConversationAgent
 from nardial.interaction_orchestrator import InteractionConfig
 from nardial.providers.device.desktop import DesktopAdapter
-from nardial.providers.llm.openai_gpt import OpenAIGPTProvider
+from nardial.providers.llm.sic_llm import SICLLMProvider
 from nardial.providers.nlu.dialogflow import DialogflowNLUProvider
 from nardial.providers.tts.google import GoogleTTSConf, GoogleTTSProvider
 from nardial.providers.vector_store.redis_store import RedisVectorStoreProvider
@@ -56,6 +60,7 @@ from nardial.session_manager import SessionManager
 from sic_framework.devices.common_desktop.desktop_speakers import SpeakersConf
 from sic_framework.devices.desktop import Desktop
 from sic_framework.services.dialogflow.dialogflow import DialogflowConf
+from sic_framework.services.llm import LLMConf
 
 BASE_DIR = Path(__file__).resolve().parent
 SIC_APPLICATIONS_DIR = BASE_DIR.parents[2]
@@ -64,6 +69,8 @@ DOCS_DIR = BASE_DIR / "RAG_example_docs"
 DIALOG_CONFIG_PATH = BASE_DIR / "dialog_configs" / "rag_llm_dialogs.json"
 GOOGLE_KEYFILE_PATH = SIC_APPLICATIONS_DIR / "conf" / "google" / "google-key.json"
 ENV_FILE_PATH = SIC_APPLICATIONS_DIR / "conf" / ".env"
+
+load_dotenv(ENV_FILE_PATH)
 
 INDEX_NAME = "nardial_pip_lantern_docs"
 # Set to True on first run (or whenever your docs change) to re-index the RAG documents.
@@ -103,7 +110,15 @@ if __name__ == "__main__":
 
     # --- LLM ---
     # Reads OPENAI_API_KEY from the environment (loaded via dotenv above).
-    llm = OpenAIGPTProvider()
+    # For another company or model, change the settings in LLMConf.
+    llm = SICLLMProvider(
+        conf=LLMConf(
+            provider="openai",
+            model="gpt-6-luna",
+            reasoning_effort="none",  # reasoning is slow in a conversation
+            api_key=environ["OPENAI_API_KEY"],
+        )
+    )
 
     # --- Vector store (RAG) ---
     # Enable RAG ingestion/retrieval and point to the demo docs and index.

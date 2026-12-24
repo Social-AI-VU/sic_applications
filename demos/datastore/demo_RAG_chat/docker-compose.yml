@@ -44,17 +44,19 @@ services:
       test:
         [
           "CMD-SHELL",
-          'python -c "import redis; redis.Redis(host=''redis'', port=6379, password=''changemeplease'').ping()"',
+          'python -c "import redis;
+          redis.Redis(host=''redis'', port=6379,
+          password=''changemeplease'').ping()"',
         ]
       interval: 3s
       timeout: 5s
       retries: 20
       start_period: 15s
 
-  gpt:
+  llm:
     build:
       context: ${SIC_BUILD_CONTEXT}
-      dockerfile: ${SIC_DOCKER_ROOT}/docker/services/gpt/Dockerfile
+      dockerfile: ${SIC_DOCKER_ROOT}/docker/services/llm/Dockerfile
       target: ${SIC_BUILD_TARGET}
       args:
         SIC_VERSION: ${SIC_VERSION:?Set SIC_VERSION or run via SICApplication}
@@ -70,7 +72,9 @@ services:
       test:
         [
           "CMD-SHELL",
-          'python -c "import redis; redis.Redis(host=''redis'', port=6379, password=''changemeplease'').ping()"',
+          'python -c "import redis;
+          redis.Redis(host=''redis'', port=6379,
+          password=''changemeplease'').ping()"',
         ]
       interval: 3s
       timeout: 5s

@@ -17,7 +17,7 @@ from sic_framework.services.datastore.redis_datastore import (
     SICSuccessMessage,
     VectorDBResultsMessage,
 )
-from sic_framework.services.llm import GPT, GPTConf, GPTRequest
+from sic_framework.services.llm import LLM, LLMConf, LLMRequest
 
 # Path inside the datastore container (see docker-compose.yml volume mount).
 DOCKER_VECTOR_DOCS_PATH = "/ingest/vector_docs"
@@ -35,17 +35,17 @@ class RAGChatDemo(SICApplication):
     The demo shows:
     - Document ingestion with vector embeddings
     - Semantic search to find relevant context
-    - Streaming LLM responses using the SIC GPT service
+    - Streaming LLM responses using the SIC LLM service
     - Multi-turn conversation with context
 
     Prerequisites:
-    1. Install dependencies: pip install social-interaction-cloud[openai-gpt]
+    1. Install dependencies: pip install social-interaction-cloud[llm]
     2. Set OPENAI_API_KEY in conf/.env
     3. Install Docker Desktop (services start automatically via docker-compose.yml)
 
     Manual alternative (without Docker auto-start):
     - Start Redis Datastore: run-redis --data-dir <PATH/TO/STORAGE>
-    - Start the GPT service: run-gpt
+    - Start the LLM service: run-llm
     """
 
     def __init__(self):
@@ -53,7 +53,7 @@ class RAGChatDemo(SICApplication):
             services_compose="docker-compose.yml",
         )
         self.datastore = None
-        self.gpt = None
+        self.llm = None
         self.conversation = []
 
         self.set_log_level(sic_logging.DEBUG)
@@ -71,7 +71,7 @@ class RAGChatDemo(SICApplication):
         self.setup()
 
     def setup(self):
-        """Initialize connections to Redis datastore and OpenAI GPT service."""
+        """Initialize connections to Redis datastore and the LLM service."""
         # Initialize Redis datastore for document storage
         redis_conf = RedisDatastoreConf(
             host="127.0.0.1",
@@ -83,24 +83,25 @@ class RAGChatDemo(SICApplication):
         )
         self.datastore = RedisDatastore(conf=redis_conf)
 
-        # Initialize SIC GPT service
-        gpt_conf = GPTConf(
-            openai_key=self.openai_api_key,
+        # Initialize SIC LLM service
+        llm_conf = LLMConf(
+            provider="openai",
+            api_key=self.openai_api_key,
             system_message="You are a helpful AI assistant with access to a knowledge base about robotics, NLP, and computer vision. Use the provided context to answer questions accurately and cite sources when possible.",
             model="gpt-6-luna",
+            reasoning_effort="none",
             max_tokens=500,
-            response_format=None,
         )
-        self.gpt = GPT(conf=gpt_conf)
+        self.llm = LLM(conf=llm_conf)
 
         # Register callback for streaming responses
-        self.gpt.register_callback(self._on_stream_chunk)
+        self.llm.register_callback(self._on_stream_chunk)
 
         self.logger.info("Services initialized")
 
     def _on_stream_chunk(self, message):
         """
-        Callback for streaming GPT response chunks.
+        Callback for streaming LLM response chunks.
 
         Prints tokens as they arrive in real-time for a better user experience.
         """
@@ -226,30 +227,30 @@ Cite your sources when using information from the context."""
         else:
             augmented_prompt = user_question
 
-        # Add to conversation history
-        self.conversation.append({"role": "user", "content": augmented_prompt})
-
-        # Step 3: Generate response using SIC GPT service with streaming
+        # Step 3: Generate response using SIC LLM service with streaming
         self.logger.info("Assistant:")
 
         try:
-            request = GPTRequest(
+            request = LLMRequest(
                 prompt=augmented_prompt,
-                role_messages=self.conversation,
+                context_messages=self.conversation,
                 stream=stream,  # Enable streaming for real-time token display
             )
 
             if stream:
                 print("  ", end="", flush=True)  # Position cursor for streaming output
 
-            reply = self.gpt.request(request)
+            reply = self.llm.request(request)
+            if reply.error:
+                raise RuntimeError(reply.error)
             response = reply.response
 
             if not stream:
                 # Non-streaming: print complete response
                 print(response)
 
-            # Add assistant response to conversation history
+            # Add this turn to the conversation history
+            self.conversation.append({"role": "user", "content": augmented_prompt})
             self.conversation.append({"role": "assistant", "content": response})
 
             # Keep conversation history manageable (last 8 messages = 4 exchanges)
