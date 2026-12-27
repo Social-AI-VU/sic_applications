@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from sic_framework.core import sic_logging
 
 # Import the device(s), service(s), and message(s) we will be using
-from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.message_python2 import AudioRequest, SICFailureMessage
 from sic_framework.core.sic_application import SICApplication
 from sic_framework.devices.common_desktop.desktop_speakers import SpeakersConf
 from sic_framework.devices.desktop import Desktop
@@ -147,6 +147,9 @@ class GPTElevenLabsStreamingDemo(SICApplication):
                 reply = self.tts.request(
                     GetElevenLabsSpeechRequest(text=sentence, mode="batch")
                 )
+                # The service replies with a failure message when it could not make the audio
+                if isinstance(reply, SICFailureMessage):
+                    raise RuntimeError(reply.message)
                 self.logger.info(
                     "Got {} bytes, playing audio...".format(len(reply.waveform))
                 )
