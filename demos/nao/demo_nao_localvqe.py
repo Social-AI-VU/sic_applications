@@ -97,7 +97,10 @@ class NaoLocalVQEDemo(SICApplication):
 
         self.nao = Nao(ip=self.nao_ip)
 
-        self.localvqe = SICLocalVQE(input_source=self.nao.mic, conf=LocalVQEConf())
+        # A NAO plays streamed audio about 1.05 seconds after it was sent, which is too late for LocalVQE by itself
+        self.localvqe = SICLocalVQE(
+            input_source=self.nao.mic, conf=LocalVQEConf(reference_delay=0.5)
+        )
 
         self.localvqe.register_callback(self.on_enhanced)
 

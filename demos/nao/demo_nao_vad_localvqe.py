@@ -116,7 +116,10 @@ class NaoVADLocalVQEDemo(SICApplication):
 
         self.nao = Nao(ip=self.nao_ip)
 
-        self.localvqe = SICLocalVQE(input_source=self.nao.mic, conf=LocalVQEConf())
+        # A NAO plays streamed audio about 1.05 seconds after it was sent, which is too late for LocalVQE by itself
+        self.localvqe = SICLocalVQE(
+            input_source=self.nao.mic, conf=LocalVQEConf(reference_delay=0.5)
+        )
 
         # VAD listens to the enhanced output, not the raw mic (which hears the
         # clip itself); resume only after 0.8 s of silence to avoid stutter.
