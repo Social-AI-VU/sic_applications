@@ -1,0 +1,9 @@
+SIC demos
+Copyright 2023-2026 Social AI at Vrije Universiteit Amsterdam and contributors
+
+This repository includes work of others, with its own license:
+
+- conf/redis: Redis for Windows and the libraries it needs, see conf/redis/README.md
+- lib/libtubojpeg/PyTurboJPEG-master: PyTurboJPEG, see the LICENSE file in that folder
+- lib/libtubojpeg/lib32: libjpeg-turbo, IJG and Modified (3-clause) BSD licenses
+- lib/redis: redis-py, MIT license, see the license in the wheel
