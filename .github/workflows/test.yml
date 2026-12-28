@@ -21,6 +21,6 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y redis-server portaudio19-dev libgl1 libglib2.0-0 libxcb1
+          sudo apt-get install -y redis-server libportaudio2 libgl1 libglib2.0-0 libxcb1
       - run: pip install -r requirements.txt
       - run: python -m unittest discover tests -v
