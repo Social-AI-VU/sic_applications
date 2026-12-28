@@ -34,15 +34,21 @@ and the demos do not work with another password yet. Only run them on a network 
 | `demos/webserver`, `datastore`, `mcp` | Web pages, stored data, and robots that an LLM controls |
 | `custom_components` | How to make your own component |
 
+## License
+
+The demos have the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for included work of others.
+Some demos use software with another license. NarDial up to and including 0.5.2 and Ultralytics (object detection) have
+the AGPL-3.0 license. Check what that means before you share an application that uses them.
+
 ## For developers
 
 This repository is linked to `sic-app-template`, where new projects start. `app.py`, `requirements.txt`, `tests/` and
 `conf/` come from there. Change them in the template first. Then merge the template here:
 
 ```bash
-git remote add template git@github.com:Social-AI-VU/sic-app-template.git   # only once
+git remote add template https://github.com/Social-AI-VU/sic-app-template.git   # only once
 git fetch template
 git merge template/main
 ```
 
-Keep our own version of `README.md`, and of the `bind` line in `conf/redis/redis.conf`.
+Keep our own version of `README.md` and `NOTICE`, and of the `bind` line in `conf/redis/redis.conf`.
