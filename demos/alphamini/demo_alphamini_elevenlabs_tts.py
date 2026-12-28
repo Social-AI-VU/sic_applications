@@ -6,7 +6,7 @@ from os.path import abspath, dirname, join
 
 from dotenv import load_dotenv
 from sic_framework.core import sic_logging
-from sic_framework.core.message_python2 import AudioRequest
+from sic_framework.core.message_python2 import AudioRequest, SICFailureMessage
 from sic_framework.core.sic_application import SICApplication
 
 # Import the device(s), service(s), and message(s) we will be using
@@ -93,6 +93,10 @@ class AlphaminiElevenLabsTTSDemo(SICApplication):
                     mode="batch",
                 )
             )
+
+            # The service replies with a failure message when it could not make the audio
+            if isinstance(reply, SICFailureMessage):
+                raise RuntimeError(reply.message)
 
             self.logger.info("Initializing Alphamini...")
             self.mini = Alphamini(
