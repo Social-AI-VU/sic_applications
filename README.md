@@ -7,7 +7,7 @@ Choose **Use this template** on GitHub to make your own repository, and clone it
 
 ## 1. Install
 
-You need Python 3.10, 3.11 or 3.12.
+You need Python 3.10 to 3.14. We recommend 3.12, because all extras of SIC support it.
 
 **Windows** (PowerShell)
 
@@ -23,7 +23,7 @@ If Windows does not allow the second line, run this first: `Set-ExecutionPolicy 
 **macOS**
 
 ```bash
-brew install redis portaudio
+brew install redis
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -33,7 +33,7 @@ cp conf/.example_env conf/.env
 **Ubuntu and Debian**
 
 ```bash
-sudo apt install redis-server portaudio19-dev python3-dev python3-venv gcc
+sudo apt install redis-server libportaudio2 python3-venv
 sudo systemctl disable --now redis-server   # we start Redis ourselves
 python3 -m venv .venv
 source .venv/bin/activate
@@ -70,7 +70,7 @@ A window shows your camera. Press `q` in that window to stop.
 | `tests/` | A check that the application starts |
 
 **Use a service**, such as an LLM. Add its packages to `requirements.txt`, for example
-`social-interaction-cloud[llm]>=2.5.4`. Put your key in `conf/.env`. Then start the service in its own terminal,
+`social-interaction-cloud[llm]>=2.6.0`. Put your key in `conf/.env`. Then start the service in its own terminal,
 for example with `run-llm`. See [how to use a service](https://social-ai-vu.github.io/social-interaction-cloud/api/how_to_use_a_service.html).
 
 **Use a robot.** The robot must be able to reach Redis on your computer:
