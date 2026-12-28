@@ -1,0 +1,8 @@
+# Copy this file to conf/.env and change the values there. Never share conf/.env.
+
+# Where Redis runs. The password must be the same as in conf/redis/redis.conf.
+DB_IP=127.0.0.1
+DB_PASS=changemeplease
+
+# Only needed for services that use it. Remove the # and add your key.
+# OPENAI_API_KEY=

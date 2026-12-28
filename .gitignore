@@ -1,0 +1,17 @@
+# Your own settings and keys. Never share these.
+conf/.env
+conf/google/*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Data that Redis saves
+*.rdb
+
+# Editors
+.idea/
+.vscode/
+.DS_Store
