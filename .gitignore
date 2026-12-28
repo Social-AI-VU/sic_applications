@@ -49,3 +49,9 @@ demos/desktop/local_test_sync_folder
 # Ignore claude 
 CLAUDE.md
 
+# From sic-app-template
+__pycache__/
+.venv/
+venv/
+.vscode/
+.DS_Store
