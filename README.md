@@ -91,6 +91,11 @@ python -m unittest discover tests -v
 
 The check expects the camera images. Change `tests/` when your application does something else.
 
+## License
+
+This template has the [Apache License 2.0](LICENSE). Choose your own license for your project, and keep the [NOTICE](NOTICE) file.
+Redis for Windows has [its own licenses](conf/redis/README.md).
+
 ## Problems
 
 | What you see | What to do |

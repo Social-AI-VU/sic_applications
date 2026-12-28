@@ -1,0 +1,5 @@
+SIC application template
+Copyright 2026 Social AI at Vrije Universiteit Amsterdam and contributors
+
+conf/redis includes Redis for Windows and the libraries it needs. They have their own licenses,
+see conf/redis/README.md.
