@@ -15,11 +15,14 @@ PROVIDERS = {
     "openai": ("OPENAI_API_KEY", "gpt-6-luna"),
     "anthropic": ("ANTHROPIC_API_KEY", "claude-haiku-5-5"),
     "huggingface": ("HF_TOKEN", "deepseek-ai/DeepSeek-V4.1-Flash:fastest"),
+    "mistral": ("MISTRAL_API_KEY", "mistral-small-2603"),
+    # The server of Mistral that processes requests in the EU and EFTA countries
+    "mistral-eu": ("MISTRAL_API_KEY", "mistral-small-2603"),
     "nebula": ("NEBULA_API_KEY", None),
     "local": (None, None),
 }
 # The models above that can answer without reasoning first. That is faster, which matters in a conversation.
-MODELS_WITHOUT_REASONING = ("gpt-6-luna", "claude-haiku-5-5")
+MODELS_WITHOUT_REASONING = ("gpt-6-luna", "claude-haiku-5-5", "mistral-small-2603")
 MODELS_TO_SHOW = 20
 SECONDS_TO_WAIT = 20
 
