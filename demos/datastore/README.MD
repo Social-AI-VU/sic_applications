@@ -182,3 +182,5 @@ run-redis \
 
 - If a container with the same `--container-name` already exists, `run-redis` compares its config (ports, mounts, image, args/config) with your requested arguments.
 - If they differ, it recreates the container with the new arguments before launching the datastore service.
+- If only the password differs, or who can connect to it, it keeps the container, because the container can hold data.
+  It then explains how to make a new one.

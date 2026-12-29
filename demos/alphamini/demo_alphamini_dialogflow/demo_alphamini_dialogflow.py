@@ -36,6 +36,9 @@ class AlphaminiDialogflowDemo(SICApplication):
 
     2. Install Docker Desktop (services start automatically via docker-compose.yml)
 
+    3. Choose your own Redis password, because the robot connects to Redis over the network and the default is public.
+       Set it as DB_PASS in the terminal before you start the demo, without spaces. DB_PASS in conf/.env is too late here.
+
     Manual alternative (without Docker auto-start):
        $ run-dialogflow
        $ run-google-tts

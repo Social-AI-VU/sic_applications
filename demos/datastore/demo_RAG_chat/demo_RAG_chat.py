@@ -6,6 +6,7 @@ from pathlib import Path
 
 from sic_framework.core import sic_logging
 from sic_framework.core.sic_application import SICApplication
+from sic_framework.core.sic_redis import get_redis_settings
 
 # import device(s), service(s), and message(s) we will be using
 from sic_framework.services.datastore.redis_datastore import (
@@ -73,10 +74,12 @@ class RAGChatDemo(SICApplication):
     def setup(self):
         """Initialize connections to Redis datastore and the LLM service."""
         # Initialize Redis datastore for document storage
+        # Use DB_IP, DB_PORT and DB_PASS, for example from conf/.env
+        host, port, password = get_redis_settings()
         redis_conf = RedisDatastoreConf(
-            host="127.0.0.1",
-            port=6379,
-            password="changemeplease",
+            host=host,
+            port=port,
+            password=password,
             namespace="rag_chat_demo",
             version="v1",
             developer_id=0,

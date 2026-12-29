@@ -20,7 +20,7 @@ from pathlib import Path
 import cv2
 from dotenv import load_dotenv
 
-# SIC connects to Redis as soon as the application starts, so load the settings first.
+# SIC connects to Redis at the first device or service. Load the settings before that.
 load_dotenv(Path(__file__).resolve().parent / "conf" / ".env")
 
 from sic_framework.core import sic_logging

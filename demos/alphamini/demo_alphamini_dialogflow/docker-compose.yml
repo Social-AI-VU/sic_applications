@@ -14,13 +14,14 @@ services:
   redis:
     image: redis/redis-stack:latest
     ports:
+      # The robot connects to Redis over the network. Set your own password as DB_PASS in the terminal.
       - "6379:6379"
     environment:
-      REDIS_ARGS: "--requirepass changemeplease --appendonly yes"
+      REDIS_ARGS: "--requirepass ${DB_PASS:-changemeplease} --appendonly yes"
     volumes:
       - alphamini_dialogflow_redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "changemeplease", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${DB_PASS:-changemeplease}", "ping"]
       interval: 2s
       timeout: 3s
       retries: 15
@@ -37,7 +38,7 @@ services:
       SIC_IP: ${SIC_HOST_IP:?Set SIC_HOST_IP when running compose manually}
       DB_IP: redis
       DB_PORT: "6379"
-      DB_PASS: changemeplease
+      DB_PASS: ${DB_PASS:-changemeplease}
     depends_on:
       redis:
         condition: service_healthy
@@ -45,7 +46,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          'python -c "import redis; redis.Redis(host=''redis'', port=6379, password=''changemeplease'').ping()"',
+          'python -c "import os, redis; redis.Redis(host=''redis'', port=6379, password=os.environ[''DB_PASS'']).ping()"',
         ]
       interval: 3s
       timeout: 5s
@@ -63,7 +64,7 @@ services:
       SIC_IP: ${SIC_HOST_IP:?Set SIC_HOST_IP when running compose manually}
       DB_IP: redis
       DB_PORT: "6379"
-      DB_PASS: changemeplease
+      DB_PASS: ${DB_PASS:-changemeplease}
     depends_on:
       redis:
         condition: service_healthy
@@ -71,7 +72,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          'python -c "import redis; redis.Redis(host=''redis'', port=6379, password=''changemeplease'').ping()"',
+          'python -c "import os, redis; redis.Redis(host=''redis'', port=6379, password=os.environ[''DB_PASS'']).ping()"',
         ]
       interval: 3s
       timeout: 5s
