@@ -60,10 +60,6 @@ class MyApp(SICApplication):
                 cv2.imshow("My SIC application (press q to stop)", image)
                 if cv2.waitKey(1) == ord("q"):
                     break
-        except Exception as error:
-            self.logger.error(
-                "The application stopped because of an error: {}".format(error)
-            )
         finally:
             cv2.destroyAllWindows()
             self.shutdown()  # stops the camera and closes the connection with Redis
