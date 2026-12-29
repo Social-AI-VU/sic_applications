@@ -484,7 +484,7 @@ class PepperPuppeteeringDemo(SICApplication):
         try:
             self.puppet.leds.request(NaoFadeRGBRequest("ChestLeds", *color))
         except Exception as e:
-            self.logger.error("LED error:", e)
+            self.logger.error("LED error: {}".format(e))
 
     # -------------------------------------------------------------------------
     # Motion-stream callback: keeps _puppet_angles current
@@ -513,7 +513,7 @@ class PepperPuppeteeringDemo(SICApplication):
                 self._puppet_angles.update(dict(zip(msg.joints, msg.angles)))
 
         except Exception as e:
-            self.logger.error("Stream-callback error:", e)
+            self.logger.error("Stream-callback error: {}".format(e))
 
     # ---------------------------------------------------------------------
     # Sensor callbacks
@@ -538,7 +538,7 @@ class PepperPuppeteeringDemo(SICApplication):
             try:
                 self._resume_puppeteering()
             except Exception as e:
-                self.logger.error("Error resuming puppeteering:", e)
+                self.logger.error("Error resuming puppeteering: {}".format(e))
             else:
                 # self._say("Resuming puppeteering.")
                 self._paused = False
@@ -546,7 +546,7 @@ class PepperPuppeteeringDemo(SICApplication):
             try:
                 self._pause_puppeteering()
             except Exception as e:
-                self.logger.error("Error pausing puppeteering:", e)
+                self.logger.error("Error pausing puppeteering: {}".format(e))
             else:
                 # self._say("Pausing puppeteering.")
                 self._paused = True
