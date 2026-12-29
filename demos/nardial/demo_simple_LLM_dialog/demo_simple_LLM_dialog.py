@@ -64,11 +64,11 @@ from sic_framework.services.dialogflow.dialogflow import DialogflowConf
 from sic_framework.services.llm import LLMConf
 
 BASE_DIR = Path(__file__).resolve().parent
-SIC_APPLICATIONS_DIR = BASE_DIR.parents[2]
+SIC_DEMOS_DIR = BASE_DIR.parents[2]
 
 DIALOG_CONFIG_PATH = BASE_DIR / "dialog_configs" / "simple_llm_dialogs.json"
-GOOGLE_KEYFILE_PATH = SIC_APPLICATIONS_DIR / "conf" / "google" / "google-key.json"
-ENV_FILE_PATH = SIC_APPLICATIONS_DIR / "conf" / ".env"
+GOOGLE_KEYFILE_PATH = SIC_DEMOS_DIR / "conf" / "google" / "google-key.json"
+ENV_FILE_PATH = SIC_DEMOS_DIR / "conf" / ".env"
 
 load_dotenv(ENV_FILE_PATH)
 

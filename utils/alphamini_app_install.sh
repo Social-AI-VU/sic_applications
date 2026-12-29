@@ -11,10 +11,10 @@ set -euo pipefail
 # - The script validates discoverability via `adb devices` before installing.
 #
 # Usage:
-#   bash sic_applications/utils/alphamini_app_install.sh
-#   bash sic_applications/utils/alphamini_app_install.sh --release-tag 0.1.0
-#   bash sic_applications/utils/alphamini_app_install.sh --download-dir /tmp/alphamini-apks
-#   ANDROID_SERIAL=<device-id> bash sic_applications/utils/alphamini_app_install.sh
+#   bash sic-demos/utils/alphamini_app_install.sh
+#   bash sic-demos/utils/alphamini_app_install.sh --release-tag 0.1.0
+#   bash sic-demos/utils/alphamini_app_install.sh --download-dir /tmp/alphamini-apks
+#   ANDROID_SERIAL=<device-id> bash sic-demos/utils/alphamini_app_install.sh
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOWNLOAD_DIR_DEFAULT="${SCRIPT_DIR}/.alphamini_apks"
