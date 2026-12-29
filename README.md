@@ -21,8 +21,19 @@ cd demos/desktop
 python demo_desktop_camera.py
 ```
 
-**Safety:** Redis accepts connections from the whole network, because robots need it. The default password is public,
-and the demos do not work with another password yet. Only run them on a network that you trust.
+## Use a robot
+
+A robot must be able to reach Redis on your computer. By default, Redis only accepts connections from your computer itself.
+
+1. Choose your own password. Set it as `DB_PASS` in `conf/.env` and as `requirepass` in `conf/redis/redis.conf`. The default
+   password is public.
+2. Add `--bind 0.0.0.0` to the command that starts Redis, for example: `redis-server conf/redis/redis.conf --bind 0.0.0.0`
+3. Services need the password too. Start them from the main folder with your settings, for example:
+   `run-voice-detection --env-file conf/.env`
+
+Only do this on a network that you trust. See
+[Connection settings](https://social-ai-vu.github.io/social-interaction-cloud/architecture/connection_settings.html) for
+Docker, the firewall and Redis on another computer.
 
 ## Folders
 
@@ -51,4 +62,4 @@ git fetch template
 git merge template/main
 ```
 
-Keep our own version of `README.md` and `NOTICE`, and of the `bind` line in `conf/redis/redis.conf`.
+Keep our own version of `README.md` and `NOTICE`.

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from sic_framework.core import sic_logging
 from sic_framework.core.sic_application import SICApplication
+from sic_framework.core.sic_redis import get_redis_settings
 
 # import device(s), service(s), and message(s) we will be using
 from sic_framework.services.datastore.redis_datastore import (
@@ -54,10 +55,12 @@ class RAGDemo(SICApplication):
 
     def setup(self):
         """Initialize Redis datastore connection."""
+        # Use DB_IP, DB_PORT and DB_PASS, for example from conf/.env
+        host, port, password = get_redis_settings()
         redis_conf = RedisDatastoreConf(
-            host="127.0.0.1",
-            port=6379,
-            password="changemeplease",
+            host=host,
+            port=port,
+            password=password,
             namespace="rag_demo",
             version="v1",
             developer_id=0,
@@ -66,7 +69,7 @@ class RAGDemo(SICApplication):
 
     def ingest_documents(self):
         """
-        Ingest PDF documents from the vector_docs directory.
+        Ingest PDF documents from the demo_RAG_chat/vector_docs directory.
 
         Documents are stored in Redis Stack as follows:
 
@@ -116,7 +119,7 @@ class RAGDemo(SICApplication):
             )
             return None
 
-        docs_dir = Path(__file__).parent / "vector_docs"
+        docs_dir = Path(__file__).parent / "demo_RAG_chat" / "vector_docs"
 
         if not docs_dir.exists():
             self.logger.warning(f"Directory not found: {docs_dir}")
@@ -175,9 +178,7 @@ class RAGDemo(SICApplication):
                 self.logger.error(
                     "[X] RediSearch module not found - Redis Stack required"
                 )
-                self.logger.info(
-                    "  Install: docker run -d --name redis-stack -p 6379:6379 redis/redis-stack:latest"
-                )
+                self.logger.info("  Start it with: run-redis --env-file conf/.env")
             elif "openai_api_key parameter is required" in error_msg:
                 self.logger.error("[X] OpenAI API key not provided")
                 self.logger.info(
