@@ -1,52 +1,57 @@
+"""
+Example of a custom component, based on a service of SIC.
+
+It changes the face detection service, so that it only returns the largest face. That is usually the person who is
+closest to the camera.
+
+Start Redis and then this service, from the main folder of this repository:
+
+    python -m custom_components.custom_face_detection
+
+Use it in an application in the same way as FaceDetection:
+
+    from custom_components.custom_face_detection import CustomFaceDetection
+
+    face_detection = CustomFaceDetection(input_source=desktop.camera)
+"""
+
 # Import the original component + SICComponentManager + SICConnector
-import cv2
-import numpy as np
-from numpy import array
 from sic_framework.core.component_manager_python2 import SICComponentManager
 from sic_framework.core.connector import SICConnector
 
 # Import the modules necessary for custom functionality
-from sic_framework.core.message_python2 import BoundingBox, BoundingBoxesMessage
+from sic_framework.core.message_python2 import BoundingBoxesMessage
 from sic_framework.services.face_detection.face_detection import FaceDetectionComponent
 
 
 class CustomFaceDetectionComponent(FaceDetectionComponent):
     """
-    Custom FaceDetectionComponent. Makes 'scaleFactor' and 'minNeighbors' instance variables
+    Custom FaceDetectionComponent. Only returns the largest face.
     """
 
-    def __init__(self, *args, **kwargs):
-        super(CustomFaceDetectionComponent, self).__init__(*args, **kwargs)
-        self.scaleFactor = 1.2
-        self.minNeighbors = 3
-
     def detect(self, image):
-        # Override the detect function with custom behavior
-        img = array(image).astype(np.uint8)
+        # Let the original component find all faces
+        faces = super().detect(image).bboxes
 
-        gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
+        # Custom logic can go here
+        faces = sorted(faces, key=lambda face: face.w * face.h, reverse=True)
 
-        # Custom face detection logic can go here
-        faces = self.faceCascade.detectMultiScale(
-            gray,
-            scaleFactor=self.scaleFactor,  # Example of different scale factor
-            minNeighbors=self.minNeighbors,  # Example of different minNeighbors
-            minSize=(int(self.params.minW), int(self.params.minH)),
-        )
-
-        faces = [BoundingBox(x, y, w, h) for (x, y, w, h) in faces]
-
-        return BoundingBoxesMessage(faces)
+        return BoundingBoxesMessage(faces[:1])
 
 
 class CustomFaceDetection(SICConnector):
     # every component needs a connector
     component_class = CustomFaceDetectionComponent
+    # the connector and the component manager must use the same group
+    component_group = "CustomFaceDetection"
 
 
 def main():
     # Register the custom component in the component manager
-    SICComponentManager([CustomFaceDetectionComponent])
+    SICComponentManager(
+        [CustomFaceDetectionComponent],
+        component_group=CustomFaceDetection.component_group,
+    )
 
 
 if __name__ == "__main__":

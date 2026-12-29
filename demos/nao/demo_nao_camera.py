@@ -53,9 +53,10 @@ class NaoCameraDemo(SICApplication):
         """Initialize and configure the NAO robot camera."""
         self.logger.info("Initializing NAO...")
 
-        # Create camera configuration using vflip to flip the image vertically
+        # Create camera configuration. Use vflip=1 to turn the image upside down.
+        # NAO remembers this setting, so set it to 0 in case another application changed it
         # See "NaoqiCameraConf" for more options like brightness, contrast, sharpness, etc
-        conf = NaoqiCameraConf(vflip=1)
+        conf = NaoqiCameraConf(vflip=0)
 
         # Initialize the NAO robot
         self.nao = Nao(
