@@ -14,6 +14,7 @@ from sic_framework.services.llm import LLM, AvailableModelsRequest, LLMConf, LLM
 PROVIDERS = {
     "openai": ("OPENAI_API_KEY", "gpt-6-luna"),
     "anthropic": ("ANTHROPIC_API_KEY", "claude-haiku-5-5"),
+    "google": ("GEMINI_API_KEY", "gemini-3.5-flash-lite"),
     "huggingface": ("HF_TOKEN", "deepseek-ai/DeepSeek-V4.1-Flash:fastest"),
     "mistral": ("MISTRAL_API_KEY", "mistral-small-2603"),
     # The server of Mistral that processes requests in the EU and EFTA countries
@@ -48,6 +49,8 @@ class LLMDemo(SICApplication):
        OPENAI_API_KEY="your key"
        The names of the other keys are in PROVIDERS at the top of this file. The provider 'local' uses a model
        server in your lab. The machine that runs the service needs its address in LOCAL_LLM_URL.
+       The terms of Google do not allow its Gemini models in an application for people under 18. In Europe you
+       also need a key of the paid service.
     3. Start the service: run-llm
 
     All providers and settings: https://social-ai-vu.github.io/social-interaction-cloud/api/llm.html
