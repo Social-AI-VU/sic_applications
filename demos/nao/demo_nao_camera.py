@@ -75,9 +75,7 @@ class NaoCameraDemo(SICApplication):
             while not self.shutdown_event.is_set():
                 try:
                     img = self.imgs.get(timeout=0.1)
-                    cv2.imshow(
-                        "NAO Camera", img[..., ::-1]
-                    )  # cv2 is BGR instead of RGB
+                    cv2.imshow("NAO Camera", img)
                     cv2.waitKey(1)
                 except queue.Empty:
                     continue
