@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-`sic_applications` is a collection of demo applications for the [Social Interaction Cloud (SIC)](https://github.com/Social-AI-VU/social-interaction-cloud) framework (`social-interaction-cloud` PyPI package). It also includes NarDial (`nardial` package) conversational demos, MCP-based AI agent demos for the NAO and Pepper robots, and Franka arm control demos.
+`sic-demos` is a collection of demo applications for the [Social Interaction Cloud (SIC)](https://github.com/Social-AI-VU/social-interaction-cloud) framework (`social-interaction-cloud` PyPI package). It also includes NarDial (`nardial` package) conversational demos, MCP-based AI agent demos for the NAO and Pepper robots, and Franka arm control demos.
 
 This repo does **not** contain the SIC framework itself — it consumes it as a dependency.
 
-On GitHub this repository is called `sic-demos`. New projects start from [sic-app-template](https://github.com/Social-AI-VU/sic-app-template). Change `conf/`, the Redis files and the basic application pattern there first, and then here.
+New projects start from [sic-app-template](https://github.com/Social-AI-VU/sic-app-template). Change `conf/`, the Redis files and the basic application pattern there first, and then here.
 
 ## Setup
 
