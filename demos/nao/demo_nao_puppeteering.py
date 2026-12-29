@@ -118,8 +118,6 @@ class NaoPupeteeringDemo(SICApplication):
             self.puppet_master.autonomous.request(NaoRestRequest())
 
             self.logger.info("Puppeteering demo completed successfully")
-        except Exception as e:
-            self.logger.error("Error in puppeteering demo: {}".format(e=e))
         finally:
             self.shutdown()
 

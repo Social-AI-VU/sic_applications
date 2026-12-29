@@ -86,8 +86,6 @@ class ReachyMiniGoogleTTSDemo(SICApplication):
             self.mini.speakers.request(AudioRequest(reply.waveform, reply.sample_rate))
 
             self.logger.info("TTS demo completed")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

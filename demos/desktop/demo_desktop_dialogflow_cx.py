@@ -174,11 +174,6 @@ class DialogflowCXDemo(SICApplication):
 
         except KeyboardInterrupt:
             self.logger.info("Demo interrupted by user")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
-            import traceback
-
-            traceback.print_exc()
         finally:
             self.shutdown()
 

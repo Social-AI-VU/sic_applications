@@ -99,8 +99,6 @@ class AlphaminiGoogleSTTDemo(SICApplication):
                 transcript = result.response.alternatives[0].transcript
                 self.logger.info("Transcript: {}".format(transcript))
                 time.sleep(0.1)
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

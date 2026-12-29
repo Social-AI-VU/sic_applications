@@ -168,8 +168,6 @@ class DesktopVADLocalVQEDemo(SICApplication):
                 time.sleep(0.1)  # Keep the main thread alive
         except KeyboardInterrupt:
             self.logger.info("Received interrupt signal")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

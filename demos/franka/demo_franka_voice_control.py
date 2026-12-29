@@ -154,8 +154,6 @@ class FrankaVoiceControlDemo(SICApplication):
                 time.sleep(0.1)
 
             self.logger.info("Voice control demo completed successfully")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

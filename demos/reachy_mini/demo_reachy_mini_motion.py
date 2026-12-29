@@ -69,8 +69,6 @@ class ReachyMiniMotionDemo(SICApplication):
             self.mini.motion.request(ReachyMiniBodyYawRequest(yaw=0, duration=1.0))
 
             self.logger.info("Motion demo complete")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

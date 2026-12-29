@@ -123,8 +123,6 @@ class ReachyMiniEyesDemo(SICApplication):
             if self.check_eyes():
                 self.tour()
                 self.logger.info("Eyes demo complete")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

@@ -61,8 +61,6 @@ class NaoLEDsDemo(SICApplication):
             reply = self.nao.leds.request(NaoFadeRGBRequest("LeftFaceLeds", 0, 0, 1, 0))
 
             self.logger.info("LEDs demo completed successfully")
-        except Exception as e:
-            self.logger.error("Error in LEDs demo: {}".format(e=e))
         finally:
             self.shutdown()
 

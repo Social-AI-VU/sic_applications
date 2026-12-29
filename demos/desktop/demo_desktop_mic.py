@@ -77,8 +77,6 @@ class DesktopMicRecordingDemo(SICApplication):
                 wav_file.writeframes(bytes(self.audio[: self.bytes_needed]))
 
             self.logger.info("Saved {}".format(self.output_path))
-        except Exception as e:
-            self.logger.error("Recording failed: {}".format(e))
         finally:
             self.shutdown()
 

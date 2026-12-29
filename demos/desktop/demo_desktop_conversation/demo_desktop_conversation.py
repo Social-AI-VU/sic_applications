@@ -292,8 +292,6 @@ class ConversationApp(SICApplication):
                 self.speak(llm_response.response)
 
             self.logger.info("Chat completed")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

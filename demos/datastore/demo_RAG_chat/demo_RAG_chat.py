@@ -327,8 +327,6 @@ Cite your sources when using information from the context."""
             ):
                 self.logger.info("Demo data cleaned up")
 
-        except Exception as e:
-            self.logger.error(f"Demo error: {e}")
         finally:
             self.shutdown()
 

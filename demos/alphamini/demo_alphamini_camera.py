@@ -150,8 +150,6 @@ class AlphaminiCameraDemo(SICApplication):
                 # Exit when user presses 'q'
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
-        except Exception as e:
-            self.logger.error("Exception in camera demo: {}".format(e))
         finally:
             cv2.destroyAllWindows()
             self.shutdown()

@@ -71,8 +71,6 @@ class UserModelDemo(SICApplication):
             self.demo_inspect_keys()
             self.demo_delete_operations()
             self.demo_interaction_tracking()
-        except Exception as e:
-            self.logger.error(f"Demo error: {e}")
         finally:
             self.shutdown()
 

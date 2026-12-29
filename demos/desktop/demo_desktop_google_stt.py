@@ -112,8 +112,6 @@ class GoogleSTTDemo(SICApplication):
                 print("User said:\n", transcript)
                 # Small delay between requests to allow proper cleanup
                 time.sleep(0.1)
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 
