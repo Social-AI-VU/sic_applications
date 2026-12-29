@@ -67,10 +67,10 @@ A window shows your camera. Press `q` in that window to stop.
 | `conf/.env` | Your settings and keys. Git ignores this file |
 | `conf/google/` | Your Google key file, if you use a Google service. Git ignores it too |
 | `conf/redis/` | The settings of Redis, and Redis itself for Windows |
-| `tests/` | A check that the application starts |
+| `tests/` | A check that the application starts, stops and shows errors |
 
 **Use a service**, such as an LLM. Add its packages to `requirements.txt`, for example
-`social-interaction-cloud[llm]>=2.6.1`. Put your key in `conf/.env`. Then start the service in its own terminal,
+`social-interaction-cloud[llm]>=2.6.2`. Put your key in `conf/.env`. Then start the service in its own terminal,
 for example with `run-llm --env-file conf/.env`. See [how to use a service](https://social-ai-vu.github.io/social-interaction-cloud/api/how_to_use_a_service.html).
 
 **Use a robot.** The robot must be able to reach Redis on your computer:
@@ -85,7 +85,7 @@ for example with `run-llm --env-file conf/.env`. See [how to use a service](http
 
 ## Check your application
 
-This starts the application with a fake camera. It needs no camera and no running Redis. GitHub does the same after every push.
+This starts the application with a fake camera, and checks that it stops normally and shows errors. It needs no camera and no running Redis. GitHub does the same after every push.
 
 ```bash
 python -m unittest discover tests -v

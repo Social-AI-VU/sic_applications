@@ -1,5 +1,5 @@
 """
-Check that the application starts, shows images and stops. Needs no camera.
+Check that the application starts, shows images, stops and shows errors. Needs no camera.
 
 Run it from the main folder: python -m unittest discover tests -v
 It starts its own Redis server on a free port, with the settings in conf/redis/redis.conf.
@@ -60,14 +60,14 @@ class AppTest(unittest.TestCase):
                     time.sleep(0.1)
         self.fail("Redis did not answer")
 
-    def test_app_shows_images_and_stops(self):
+    def run_app(self, *arguments):
         settings = {
             "DB_IP": "127.0.0.1",
             "DB_PORT": str(self.port),
             "DB_PASS": PASSWORD,
         }
-        result = subprocess.run(
-            [sys.executable, str(ROOT / "tests" / "run_without_camera.py")],
+        return subprocess.run(
+            [sys.executable, str(ROOT / "tests" / "run_without_camera.py"), *arguments],
             env={**os.environ, **settings},
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -76,8 +76,17 @@ class AppTest(unittest.TestCase):
             errors="replace",
             timeout=60,
         )
+
+    def test_app_shows_images_and_stops(self):
+        result = self.run_app()
         self.assertIn("IMAGES SHOWN: 5", result.stdout, result.stdout)
         self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_error_is_shown_and_gives_exit_code_1(self):
+        result = self.run_app("--fail")
+        self.assertIn("Traceback (most recent call last)", result.stdout, result.stdout)
+        self.assertIn("RuntimeError: error made by the test", result.stdout)
+        self.assertEqual(result.returncode, 1, result.stdout)
 
 
 if __name__ == "__main__":
