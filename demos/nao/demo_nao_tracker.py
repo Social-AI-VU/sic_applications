@@ -93,8 +93,6 @@ class NaoTrackerDemo(SICApplication):
             self.nao.tracker.request(StopAllTrackRequest())
 
             self.logger.info("Tracker demo completed successfully")
-        except Exception as e:
-            self.logger.error("Error in tracker demo: {}".format(e=e))
         finally:
             self.shutdown()
 

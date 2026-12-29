@@ -20,8 +20,6 @@ class FrankaGoHomeDemo(SICApplication):
         try:
             self.logger.info("Sending GoHomeRequest to Franka arm")
             self.franka.motion_recorder.request(GoHomeRequest())
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

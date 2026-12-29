@@ -194,8 +194,6 @@ class GPTElevenLabsStreamingDemo(SICApplication):
                 # Wait for all audio to finish before next turn
                 audio_thread.join()
 
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

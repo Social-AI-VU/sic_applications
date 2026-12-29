@@ -73,8 +73,6 @@ class AlphaminiMouthLampDemo(SICApplication):
             time.sleep(5)
 
             self.logger.info("Mouth lamp demo completed successfully")
-        except Exception as e:
-            self.logger.error("Exception: %s", e)
         finally:
             self.shutdown()
 

@@ -175,8 +175,6 @@ class LLMDemo(SICApplication):
                     break
                 if user_input:
                     self.ask(user_input)
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

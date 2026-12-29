@@ -1,4 +1,8 @@
-"""Run app.py with a fake camera and without a window. It stops after a few images."""
+"""
+Run app.py with a fake camera and without a window. It stops after a few images.
+
+With --fail there is an error in the main loop instead.
+"""
 
 import sys
 import time
@@ -31,6 +35,8 @@ class FakeCamera:
 def fake_window(title, image):
     assert image.shape == (48, 64, 3) and abs(int(image.mean()) - 200) < 5
     shown.append(image)
+    if "--fail" in sys.argv:
+        raise RuntimeError("error made by the test")
 
 
 def fake_key(milliseconds):

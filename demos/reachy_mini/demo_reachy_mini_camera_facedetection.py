@@ -80,8 +80,6 @@ class ReachyMiniFaceDetectionDemo(SICApplication):
                     cv2.waitKey(1)
                 except queue.Empty:
                     continue
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             cv2.destroyAllWindows()
             self.shutdown()

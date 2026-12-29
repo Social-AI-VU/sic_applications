@@ -51,8 +51,6 @@ class DesktopSpeakersDemo(SICApplication):
                 AudioRequest(waveform=waveform, sample_rate=self.sample_rate)
             )
             self.logger.info("Playback finished")
-        except Exception as e:
-            self.logger.error("Playback failed: %s", e)
         finally:
             if self.wavefile:
                 self.wavefile.close()

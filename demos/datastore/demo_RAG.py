@@ -304,8 +304,6 @@ class RAGDemo(SICApplication):
             ):
                 self.logger.info("[OK] Demo data cleaned up")
 
-        except Exception as e:
-            self.logger.error(f"Demo error: {e}")
         finally:
             self.shutdown()
 

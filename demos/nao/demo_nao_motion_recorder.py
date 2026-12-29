@@ -86,8 +86,6 @@ class NaoMotionRecorderDemo(SICApplication):
             # always end with a rest, whenever you reach the end of your code
             self.nao.autonomous.request(NaoRestRequest())
             self.logger.info("Motion recorder demo completed successfully")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e=e))
         finally:
             self.shutdown()
 

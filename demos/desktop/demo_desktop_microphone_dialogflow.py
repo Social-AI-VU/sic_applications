@@ -118,8 +118,6 @@ class DialogflowDemo(SICApplication):
                 if reply.fulfillment_message:
                     text = reply.fulfillment_message
                     self.logger.info("Reply: {text}".format(text=text))
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

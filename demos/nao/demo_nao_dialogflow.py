@@ -112,8 +112,6 @@ class NaoDialogflowDemo(SICApplication):
                     text = reply.fulfillment_message
                     self.logger.info("Reply: {}".format(text))
                     self.nao.tts.request(NaoqiTextToSpeechRequest(text))
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e=e))
         finally:
             self.shutdown()
 

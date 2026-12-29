@@ -136,8 +136,6 @@ class PepperPuppeteeringDemo(SICApplication):
 
         except KeyboardInterrupt:
             self.logger.info("Interrupt received. Stopping session.")
-        except Exception as e:
-            self.logger.error("Error in puppeteering demo: {}".format(e))
         finally:
             self.shutdown()
 

@@ -121,8 +121,6 @@ class RobotManualDriveApp(SICApplication):
 
         except KeyboardInterrupt:
             self.logger.info("\nInterrupt received. Putting robots to rest...")
-        except Exception as e:
-            self.logger.error("Error in manual drive: {}".format(e))
         finally:
             self.shutdown()
 

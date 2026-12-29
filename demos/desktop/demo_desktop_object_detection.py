@@ -136,8 +136,6 @@ class ObjectDetectionDemo(SICApplication):
 
             self.logger.info("Cleaning up...")
             cv2.destroyAllWindows()
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             cv2.destroyAllWindows()
             self.shutdown()

@@ -75,8 +75,6 @@ class ReachyMiniWhisperDemo(SICApplication):
                 self.logger.info(
                     "transcript: {transcript}".format(transcript=transcript.transcript)
                 )
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 
