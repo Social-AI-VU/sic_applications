@@ -71,13 +71,15 @@ A window shows your camera. Press `q` in that window to stop.
 
 **Use a service**, such as an LLM. Add its packages to `requirements.txt`, for example
 `social-interaction-cloud[llm]>=2.6.1`. Put your key in `conf/.env`. Then start the service in its own terminal,
-for example with `run-llm`. See [how to use a service](https://social-ai-vu.github.io/social-interaction-cloud/api/how_to_use_a_service.html).
+for example with `run-llm --env-file conf/.env`. See [how to use a service](https://social-ai-vu.github.io/social-interaction-cloud/api/how_to_use_a_service.html).
 
 **Use a robot.** The robot must be able to reach Redis on your computer:
 
 1. Choose a password. Put it in `conf/redis/redis.conf` and in `conf/.env`.
-2. Change `bind 127.0.0.1` to `bind 0.0.0.0` in `conf/redis/redis.conf`, and start Redis again.
-3. Follow [the page of your robot](https://social-ai-vu.github.io/social-interaction-cloud/getting_started.html).
+2. Start Redis with `--bind 0.0.0.0` at the end of the command, for example:
+   `redis-server conf/redis/redis.conf --bind 0.0.0.0`. Only do this on a network that you trust.
+3. Start services with your settings, for example `run-llm --env-file conf/.env`.
+4. Follow [the page of your robot](https://social-ai-vu.github.io/social-interaction-cloud/getting_started.html).
 
 **More examples** are in [sic-demos](https://github.com/Social-AI-VU/sic-demos).
 
@@ -100,9 +102,12 @@ Redis for Windows has [its own licenses](conf/redis/README.md).
 
 | What you see | What to do |
 | --- | --- |
-| Nothing for up to a minute, then `TLS required` or `Connection refused` | Redis is not running. Start it, see step 2 |
+| `Redis is not running at this address` | Start Redis, see step 2 |
 | `Address already in use` | Redis already runs on this computer. Stop the other one |
-| `AuthenticationError: HELLO must be called ...` | Use the same password in `conf/.env` and `conf/redis/redis.conf` |
+| `The password in DB_PASS is not the password of this Redis server` | Use the same password in `conf/.env` and `conf/redis/redis.conf`. Start services with `--env-file conf/.env` |
+| `This host name is unknown` | Check `DB_IP` in `conf/.env` |
+| `Redis only accepts connections from this computer` | A robot cannot reach Redis. See "Use a robot" in step 3 |
 | No window with your camera | Close other programs that use the camera, and allow access to it in your system settings |
 
+See [Connection settings](https://social-ai-vu.github.io/social-interaction-cloud/architecture/connection_settings.html) for all errors of Redis.
 More help is in the [FAQ of SIC](https://social-ai-vu.github.io/social-interaction-cloud/faq.html).
