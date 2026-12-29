@@ -19,6 +19,9 @@ from sic_framework.services.datastore.redis_datastore import (
     VectorDBResultsMessage,
 )
 
+# The name of the Redis index with the documents. Their keys start with vec:rag_demo_docs:
+INDEX_NAME = "rag_demo_docs"
+
 
 class RAGDemo(SICApplication):
     """
@@ -30,8 +33,9 @@ class RAGDemo(SICApplication):
     - Perform semantic similarity search over documents
 
     Prerequisites:
-    1. Start Redis Datastore: run-redis --data-dir <PATH/TO/STORAGE> --redis-conf <PATH/TO/redis.conf>
-    2. Set OPENAI_API_KEY environment variable (in conf/.env or export)
+    1. Install dependencies: pip install --upgrade "social-interaction-cloud[datastore]"
+    2. Start Redis Datastore: run-redis --data-dir <PATH/TO/STORAGE> --redis-conf <PATH/TO/redis.conf>
+    3. Set OPENAI_API_KEY environment variable (in conf/.env or export)
     """
 
     def __init__(self):
@@ -137,7 +141,7 @@ class RAGDemo(SICApplication):
                     openai_api_key=self.openai_api_key,
                     # Redis index name (used for FT.SEARCH queries)
                     # Will create keys like: vec:rag_demo_docs:demo:*
-                    index_name="rag_demo_docs",
+                    index_name=INDEX_NAME,
                     # Logical partition for isolating/filtering documents
                     # Allows multiple document sets in the same index
                     partition="demo",
@@ -186,10 +190,14 @@ class RAGDemo(SICApplication):
                 )
             elif "Missing dependency: pypdf" in error_msg:
                 self.logger.error("[X] pypdf not installed")
-                self.logger.info("  Install: pip install pypdf")
+                self.logger.info(
+                    '  Install: pip install --upgrade "social-interaction-cloud[datastore]"'
+                )
             elif "Missing dependency: openai" in error_msg:
                 self.logger.error("[X] openai not installed")
-                self.logger.info("  Install: pip install openai")
+                self.logger.info(
+                    '  Install: pip install --upgrade "social-interaction-cloud[datastore]"'
+                )
             elif "Missing dependency: numpy" in error_msg:
                 self.logger.error("[X] numpy not installed")
                 self.logger.info("  Install: pip install numpy")
@@ -212,7 +220,7 @@ class RAGDemo(SICApplication):
             result = self.datastore.request(
                 QueryVectorDBRequest(
                     # The Redis index name to query (must match ingestion)
-                    index_name="rag_demo_docs",
+                    index_name=INDEX_NAME,
                     # The search query text to find similar documents
                     query_text=query,
                     # OpenAI API key for generating query embedding
@@ -236,13 +244,15 @@ class RAGDemo(SICApplication):
                     self.logger.info("  No results found")
                     return
 
-                self.logger.info(f"  Found {total} results:")
+                self.logger.info(
+                    f"  Found {total} results. A lower distance is better:"
+                )
                 for idx, res in enumerate(payload.get("results", []), 1):
                     score = res.get("score", 0)
                     doc_name = os.path.basename(res.get("doc_path", "unknown"))
                     content = res.get("content", "")[:120]
 
-                    self.logger.info(f"\n  {idx}. {doc_name} (similarity: {score:.4f})")
+                    self.logger.info(f"\n  {idx}. {doc_name} (distance: {score:.4f})")
                     self.logger.info(f"     {content}...")
 
         except RuntimeError as e:
@@ -285,7 +295,13 @@ class RAGDemo(SICApplication):
             # Step 3: Clean up
             self.logger.info("\n=== Cleanup ===")
             response = self.datastore.request(DeleteNamespaceRequest())
-            if isinstance(response, SICSuccessMessage):
+            # The documents are not in the namespace of the demo, so delete them too
+            docs_response = self.datastore.request(
+                DeleteNamespaceRequest(namespace=f"vec:{INDEX_NAME}")
+            )
+            if isinstance(response, SICSuccessMessage) and isinstance(
+                docs_response, SICSuccessMessage
+            ):
                 self.logger.info("[OK] Demo data cleaned up")
 
         except Exception as e:

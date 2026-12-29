@@ -1,1 +1,1 @@
-social-interaction-cloud>=2.6.1
+social-interaction-cloud>=2.6.2

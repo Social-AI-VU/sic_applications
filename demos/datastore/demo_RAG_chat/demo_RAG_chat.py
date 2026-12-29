@@ -23,6 +23,9 @@ from sic_framework.services.llm import LLM, LLMConf, LLMRequest
 # Path inside the datastore container (see docker-compose.yml volume mount).
 DOCKER_VECTOR_DOCS_PATH = "/ingest/vector_docs"
 
+# The name of the Redis index with the documents. Their keys start with vec:rag_chat_demo_docs:
+INDEX_NAME = "rag_chat_demo_docs"
+
 
 class RAGChatDemo(SICApplication):
     """
@@ -40,7 +43,7 @@ class RAGChatDemo(SICApplication):
     - Multi-turn conversation with context
 
     Prerequisites:
-    1. Install dependencies: pip install social-interaction-cloud[llm]
+    1. Install dependencies: pip install --upgrade "social-interaction-cloud[llm,datastore]"
     2. Set OPENAI_API_KEY in conf/.env
     3. Install Docker Desktop (services start automatically via docker-compose.yml)
 
@@ -139,7 +142,7 @@ class RAGChatDemo(SICApplication):
                 IngestVectorDocsRequest(
                     input_path=ingest_path,
                     openai_api_key=self.openai_api_key,
-                    index_name="rag_chat_demo_docs",
+                    index_name=INDEX_NAME,
                     partition="demo",
                     glob="**/*.pdf",
                     chunk_chars=800,
@@ -167,7 +170,7 @@ class RAGChatDemo(SICApplication):
         try:
             result = self.datastore.request(
                 QueryVectorDBRequest(
-                    index_name="rag_chat_demo_docs",
+                    index_name=INDEX_NAME,
                     query_text=query,
                     openai_api_key=self.openai_api_key,
                     k=k,
@@ -214,7 +217,9 @@ class RAGChatDemo(SICApplication):
                 score = result.get("score", 0)
 
                 context_parts.append(f"[Source {idx}: {doc_name}]\n{content}")
-                self.logger.info(f"  {doc_name} (relevance: {score:.3f})")
+                self.logger.info(
+                    f"  {doc_name} (distance: {score:.3f}, lower is better)"
+                )
 
             context = "\n\n".join(context_parts)
 
@@ -313,7 +318,13 @@ Cite your sources when using information from the context."""
             self.logger.info("\n" + "=" * 70)
             self.logger.info("=== Cleanup ===")
             response = self.datastore.request(DeleteNamespaceRequest())
-            if isinstance(response, SICSuccessMessage):
+            # The documents are not in the namespace of the demo, so delete them too
+            docs_response = self.datastore.request(
+                DeleteNamespaceRequest(namespace=f"vec:{INDEX_NAME}")
+            )
+            if isinstance(response, SICSuccessMessage) and isinstance(
+                docs_response, SICSuccessMessage
+            ):
                 self.logger.info("Demo data cleaned up")
 
         except Exception as e:
