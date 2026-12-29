@@ -16,7 +16,7 @@ class AlphaminiSpeakerWavDemo(SICApplication):
     """
     Alphamini speaker demo application.
 
-    Plays a local WAV file (``sic_applications/example_media/audio/test_sound.wav``)
+    Plays a local WAV file (``sic-demos/example_media/audio/demo_audio.wav``)
     through the Alphamini speakers using the MiniSpeaker component.
 
     NOTE: the sample rate of the speaker must match the sample rate of the audio from the WAV file.
@@ -44,7 +44,7 @@ class AlphaminiSpeakerWavDemo(SICApplication):
         """
         Load the test WAV file and return (waveform_bytes, sample_rate).
 
-        The file is expected at ``sic_applications/example_media/audio/demo_audio.wav``.
+        The file is expected at ``sic-demos/example_media/audio/demo_audio.wav``.
         """
         app_root = dirname(dirname(dirname(__file__)))
         wav_path = abspath(join(app_root, "example_media", "audio", "demo_audio.wav"))

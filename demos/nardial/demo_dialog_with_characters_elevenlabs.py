@@ -51,12 +51,12 @@ from sic_framework.devices.common_desktop.desktop_speakers import SpeakersConf
 from sic_framework.devices.desktop import Desktop
 
 BASE_DIR = Path(__file__).resolve().parent
-SIC_APPLICATIONS_DIR = BASE_DIR.parents[1]
+SIC_DEMOS_DIR = BASE_DIR.parents[1]
 
 DIALOG_CONFIG_PATH = (
     BASE_DIR / "dialog_configs" / "dialog_with_characters_elevenlabs.json"
 )
-ENV_FILE_PATH = SIC_APPLICATIONS_DIR / "conf" / ".env"
+ENV_FILE_PATH = SIC_DEMOS_DIR / "conf" / ".env"
 
 load_dotenv(ENV_FILE_PATH)
 
