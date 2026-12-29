@@ -95,8 +95,6 @@ class NaoTalkDemo(SICApplication):
             sleep(2)
             self.rest()
             self.logger.info("Demo completed successfully")
-        except Exception as e:
-            self.logger.error("Error in demo: {}".format(e=e))
         finally:
             self.logger.info("Shutting down application")
             self.shutdown()

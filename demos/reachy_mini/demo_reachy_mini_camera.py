@@ -66,8 +66,6 @@ class ReachyMiniCameraDemo(SICApplication):
                         break
                 except queue.Empty:
                     continue
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             cv2.destroyAllWindows()
             self.shutdown()

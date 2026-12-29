@@ -65,8 +65,6 @@ class NaoButtonDemo(SICApplication):
                 pass  # Keep script alive
 
             self.logger.info("Button demo completed successfully")
-        except Exception as e:
-            self.logger.error("Error in button demo: {}".format(e=e))
         finally:
             self.shutdown()
 

@@ -122,8 +122,6 @@ class ReachyMiniAnimationsDemo(SICApplication):
             self.tour()
             # self.play_all()
             self.logger.info("Animations demo complete")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

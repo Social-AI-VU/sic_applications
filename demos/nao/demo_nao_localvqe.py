@@ -147,8 +147,6 @@ class NaoLocalVQEDemo(SICApplication):
                     len(self.enhanced) / 2.0 / self.sample_rate, self.output_file
                 )
             )
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

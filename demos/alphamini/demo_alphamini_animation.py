@@ -70,8 +70,6 @@ class AlphaminiAnimationDemo(SICApplication):
             time.sleep(5)
 
             self.logger.info("Animation demo completed successfully")
-        except Exception as e:
-            self.logger.error("Exception: %s", e)
         finally:
             self.shutdown()
 

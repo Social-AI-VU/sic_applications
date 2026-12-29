@@ -88,8 +88,6 @@ class ElevenLabsTTSDemo(SICApplication):
 
             self.logger.info("Speech playback completed")
 
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

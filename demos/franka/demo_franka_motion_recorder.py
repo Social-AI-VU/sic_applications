@@ -117,8 +117,6 @@ class FrankaMotionRecorderDemo(SICApplication):
             self._replay_from_csv()
 
             self.logger.info("Motion recorder demo completed successfully")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

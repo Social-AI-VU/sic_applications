@@ -236,8 +236,6 @@ class ReachyMiniAutonomousDemo(SICApplication):
 
             self.logger.info("")
             self.logger.info("Autonomous movement demo complete")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

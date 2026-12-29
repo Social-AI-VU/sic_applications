@@ -71,8 +71,6 @@ class NaoMotionDemo(SICApplication):
             self.nao.autonomous.request(NaoRestRequest())
 
             self.logger.info("Motion demo completed successfully")
-        except Exception as e:
-            self.logger.error("Error in motion demo: {}".format(e=e))
         finally:
             self.logger.info("Shutting down application")
             self.shutdown()

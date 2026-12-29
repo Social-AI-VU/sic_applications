@@ -66,8 +66,6 @@ class STMSortformerDemo(SICApplication):
             while not self.shutdown_event.is_set():
                 result = self.sortformer.request(GetDiarizationRequest())
                 print(self.utils.show_diar_df(result.speaker_timestamps))
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

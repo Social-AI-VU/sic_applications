@@ -171,8 +171,6 @@ class AlphaminiDialogflowDemo(SICApplication):
                     )
 
             self.logger.info("Dialogflow demo completed successfully")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

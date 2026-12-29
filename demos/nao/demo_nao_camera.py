@@ -84,8 +84,6 @@ class NaoCameraDemo(SICApplication):
 
             cv2.destroyAllWindows()
             self.logger.info("Camera demo completed")
-        except Exception as e:
-            self.logger.error("Error: {}".format(e=e))
         finally:
             cv2.destroyAllWindows()
             self.shutdown()

@@ -73,8 +73,6 @@ class AlphaminiSpeakerWavDemo(SICApplication):
             self.mini.speaker.request(AudioRequest(waveform, sample_rate))
 
             self.logger.info("Speaker WAV demo completed successfully")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

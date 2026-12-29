@@ -79,8 +79,6 @@ class CameraDemo(SICApplication):
                     # No new image, continue loop to check shutdown flag
                     continue
             self.logger.info("Cleaning up...")
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             cv2.destroyAllWindows()
             self.shutdown()

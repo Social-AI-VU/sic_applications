@@ -151,8 +151,6 @@ class PepperMotionReplayDemo(SICApplication):
 
         except KeyboardInterrupt:
             self.logger.info("Interrupt received. Stopping motion...")
-        except Exception as e:
-            self.logger.error("Error during motion replay: {}".format(e))
         finally:
             self.shutdown()
 

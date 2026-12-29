@@ -195,8 +195,6 @@ class FrankaSpacemouseDemo(SICApplication):
         try:
             while not self.shutdown_event.is_set():
                 pass  # Keep running until interrupted
-        except Exception as e:
-            self.logger.error("Exception: {}".format(e))
         finally:
             self.shutdown()
 

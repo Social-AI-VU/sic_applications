@@ -74,8 +74,6 @@ class NaoSpeakersDemo(SICApplication):
 
             self.logger.info("Audio sent, without waiting for it to complete playing.")
             self.logger.info("Speakers demo completed successfully")
-        except Exception as e:
-            self.logger.error("Error in speakers demo: {}".format(e=e))
         finally:
             if self.wavefile:
                 self.wavefile.close()
