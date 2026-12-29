@@ -70,7 +70,7 @@ A window shows your camera. Press `q` in that window to stop.
 | `tests/` | A check that the application starts |
 
 **Use a service**, such as an LLM. Add its packages to `requirements.txt`, for example
-`social-interaction-cloud[llm]>=2.6.0`. Put your key in `conf/.env`. Then start the service in its own terminal,
+`social-interaction-cloud[llm]>=2.6.1`. Put your key in `conf/.env`. Then start the service in its own terminal,
 for example with `run-llm`. See [how to use a service](https://social-ai-vu.github.io/social-interaction-cloud/api/how_to_use_a_service.html).
 
 **Use a robot.** The robot must be able to reach Redis on your computer:
